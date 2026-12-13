@@ -12,6 +12,8 @@ import { changePasswordSchema } from "@/lib/validations";
 import { ok, unauthorized, badRequest, serverError, withErrorHandler } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
 
+export const dynamic = "force-dynamic";
+
 export const POST = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();

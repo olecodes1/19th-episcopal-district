@@ -8,6 +8,8 @@ import {
 import { auditLog, fromRequest } from "@/lib/audit";
 import type { Prisma } from "@prisma/client";
 
+export const dynamic = "force-dynamic";
+
 export const GET = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();

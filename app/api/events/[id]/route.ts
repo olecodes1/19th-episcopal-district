@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { eventSchema } from "@/lib/validations";
 import { ok, noContent, unauthorized, notFound, badRequest, serverError, withErrorHandler, forbidden } from "@/lib/api-helpers";
 
+export const dynamic = "force-dynamic";
+
 type Ctx = { params: Promise<{ id: string }> };
 
 export const GET = withErrorHandler(async (_req: Request, ctx: unknown) => {

@@ -7,6 +7,8 @@ import {
 } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
 
+export const dynamic = "force-dynamic";
+
 type Ctx = { params: Promise<{ id: string }> };
 
 export const GET = withErrorHandler(async (_req: Request, ctx: unknown) => {

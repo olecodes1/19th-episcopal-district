@@ -4,6 +4,8 @@ import { churchSchema } from "@/lib/validations";
 import { ok, created, unauthorized, badRequest, withErrorHandler } from "@/lib/api-helpers";
 import type { Prisma } from "@prisma/client";
 
+export const dynamic = "force-dynamic";
+
 export const GET = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();

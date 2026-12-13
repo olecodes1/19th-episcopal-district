@@ -11,6 +11,8 @@ import { db } from "@/lib/db";
 import { unauthorized } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
 
+export const dynamic = "force-dynamic";
+
 function escapeCsv(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
   const str = String(value);

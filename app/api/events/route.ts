@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { eventSchema, paginationSchema } from "@/lib/validations";
 import { ok, created, unauthorized, badRequest, paginate, withErrorHandler } from "@/lib/api-helpers";
 
+export const dynamic = "force-dynamic";
+
 export const GET = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
