@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Neon requires a direct URL for migrations and a pooled URL for queries.
+  // If you use Neon connection pooling, add:
+  // directUrl = env("DIRECT_URL")
+}
+
+// ─── App Users (role mapping — BetterAuth owns the actual user record) ───────
+// BetterAuth stores users in the neon_auth schema (email, name, password).
+// This table stores only the app-specific fields we need per user.
+model AppUser {
+  id           String   @id              // matches neon_auth user ID (UUID)
+  role         String   @default("conference_admin")  // "superadmin" | "conference_admin"
+  conferenceId Int?     @map("conference_id")
+  createdAt    DateTime @default(now())  @map("created_at")
+
+  conference Conference? @relation(fields: [conferenceId], references: [conferenceId])
+
+  @@map("app_users")
+}
+
+// ─── Episcopal Districts ──────────────────────────────────────
+model EpiscopalDistrict {
+  districtId   Int      @id @default(autoincrement()) @map("district_id")
+  districtName String   @map("district_name")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("episcopal_districts")
+}
+
+// ─── Conferences ─────────────────────────────────────────────
+model Conference {
+  conferenceId        Int      @id @default(autoincrement()) @map("conference_id")
+  districtId          Int      @default(19) @map("district_id")
+  conferenceName      String   @map("conference_name")
+  conferencePresident String?  @map("conference_president")
+  conferenceDirector  String?  @map("conference_director")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  areas    Area[]
+  churches Church[]
+  members  Member[]
+  events   Event[]
+  appUsers AppUser[]
+
+  @@map("conferences")
+}
+
+// ─── Areas ───────────────────────────────────────────────────
+model Area {
+  areaId            Int      @id @default(autoincrement()) @map("area_id")
+  districtId        Int      @default(19) @map("district_id")
+  conferenceId      Int?     @map("conference_id")
+  areaName          String?  @map("area_name")
+  areaPresidentName String?  @map("area_president_name")
+  areaDirectorName  String?  @map("area_director_name")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  conference Conference? @relation(fields: [conferenceId], references: [conferenceId])
+  churches   Church[]
+  members    Member[]
+
+  @@map("areas")
+}
+
+// ─── Churches ────────────────────────────────────────────────
+model Church {
+  churchId                 Int      @id @default(autoincrement()) @map("church_id")
+  districtId               Int      @default(19) @map("district_id")
+  conferenceId             Int?     @map("conference_id")
+  areaId                   Int?     @map("area_id")
+  localChurchName          String   @map("local_church_name")
+  localChurchPresidentName String?  @map("local_church_president_name")
+  localChurchDirectorName  String?  @map("local_church_director_name")
+  status                   String   @default("active")
+  createdAt                DateTime @default(now()) @map("created_at")
+
+  conference           Conference?                @relation(fields: [conferenceId], references: [conferenceId])
+  area                 Area?                      @relation(fields: [areaId], references: [areaId])
+  members              Member[]
+  attendanceBreakdowns EventAttendanceBreakdown[]
+
+  @@map("churches")
+}
+
+// ─── Members ─────────────────────────────────────────────────
+model Member {
+  memberId                 Int       @id @default(autoincrement()) @map("member_id")
+  districtId               Int       @default(19) @map("district_id")
+  conferenceId             Int?      @map("conference_id")
+  areaId                   Int?      @map("area_id")
+  churchId                 Int?      @map("church_id")
+  memberNo                 String?   @map("member_no")
+  name                     String
+  surnameName              String    @map("surname_name")
+  gender                   String?
+  dob                      DateTime? @db.Date
+  currentStatus            String    @default("Other") @map("current_status")
+  occupationalStatus       String?   @map("occupational_status")
+  component                String?
+  joinedYpd                String?   @map("joined_ypd")
+  fullMemberOfChurch       String?   @map("full_member_of_church")
+  eligibleToVoteConference String    @default("No") @map("eligible_to_vote_conference")
+  eligibleToVoteEpiscopal  String    @default("No") @map("eligible_to_vote_episcopal")
+  robbed                   String    @default("No")
+  yearRobbed               Int?      @map("year_robbed")
+  contact                  String?
+  createdAt                DateTime  @default(now()) @map("created_at")
+  deletedAt                DateTime? @map("deleted_at")
+
+  conference Conference? @relation(fields: [conferenceId], references: [conferenceId])
+  area       Area?       @relation(fields: [areaId], references: [areaId])
+  church     Church?     @relation(fields: [churchId], references: [churchId])
+
+  @@map("members")
+}
+
+// ─── Events ──────────────────────────────────────────────────
+model Event {
+  eventId             Int       @id @default(autoincrement()) @map("event_id")
+  episcopalDistrictId Int?      @default(19) @map("episcopal_district_id")
+  conferenceId        Int?      @map("conference_id")
+  eventName           String    @map("event_name")
+  eventDate           DateTime? @db.Date @map("event_date")
+  location            String?
+  description         String?
+  attendanceCount     Int       @default(0) @map("attendance_count")
+  eventBookletPath    String?   @map("event_booklet_path")
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  conference Conference?                @relation(fields: [conferenceId], references: [conferenceId])
+  breakdowns EventAttendanceBreakdown[]
+
+  @@map("events")
+}
+
+// ─── Event Attendance Breakdowns ─────────────────────────────
+model EventAttendanceBreakdown {
+  breakdownId     Int      @id @default(autoincrement()) @map("breakdown_id")
+  eventId         Int      @map("event_id")
+  conferenceId    Int?     @map("conference_id")
+  areaId          Int?     @map("area_id")
+  churchId        Int?     @map("church_id")
+  attendanceCount Int      @default(0) @map("attendance_count")
+  notes           String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  event  Event   @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  church Church? @relation(fields: [churchId], references: [churchId])
+
+  @@map("event_attendance_breakdowns")
+}
+
+// ─── Media Items ─────────────────────────────────────────────
+model MediaItem {
+  mediaId     Int       @id @default(autoincrement()) @map("media_id")
+  title       String
+  mediaType   String    @map("media_type")
+  category    String?
+  tags        String?
+  eventTag    String?   @map("event_tag")
+  personTag   String?   @map("person_tag")
+  mediaYear   Int?      @map("media_year")
+  description String?
+  filePath    String    @map("file_path")
+  uploadedAt  DateTime  @default(now()) @map("uploaded_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@map("media_items")
+}
+
+// ─── Legacy Leaders ──────────────────────────────────────────
+model LegacyLeader {
+  leaderId       Int      @id @default(autoincrement()) @map("leader_id")
+  roleType       String   @map("role_type")
+  fullName       String   @map("full_name")
+  conferenceName String?  @map("conference_name")
+  startYear      Int?     @map("start_year")
+  endYear        Int?     @map("end_year")
+  descriptions   String?
+  achievements   String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("legacy_leaders")
+}
+
+// ─── Milestones ───────────────────────────────────────────────
+model Milestone {
+  milestoneId   Int      @id @default(autoincrement()) @map("milestone_id")
+  title         String
+  milestoneYear Int      @map("milestone_year")
+  descriptions  String?
+  achievements  String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("milestones")
+}
+
+// ─── Story Pages ─────────────────────────────────────────────
+model StoryPage {
+  storyId      Int       @id @default(autoincrement()) @map("story_id")
+  title        String
+  slug         String    @unique
+  storyYear    Int?      @map("story_year")
+  status       String    @default("draft")
+  coverMediaId Int?      @map("cover_media_id")
+  content      String?
+  mediaIdsJson String?   @map("media_ids_json")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  @@map("story_pages")
+}
+
+// ─── Import Jobs ─────────────────────────────────────────────
+model ImportJob {
+  jobId          Int       @id @default(autoincrement()) @map("job_id")
+  jobType        String    @map("job_type")
+  sourceFileName String?   @map("source_file_name")
+  conferenceId   Int?      @map("conference_id")
+  status         String    @default("previewed")
+  validCount     Int       @default(0) @map("valid_count")
+  invalidCount   Int       @default(0) @map("invalid_count")
+  insertedCount  Int       @default(0) @map("inserted_count")
+  skippedCount   Int       @default(0) @map("skipped_count")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  completedAt    DateTime? @map("completed_at")
+
+  reviewItems ImportReviewItem[]
+
+  @@map("import_jobs")
+}
+
+// ─── Import Review Queue ──────────────────────────────────────
+model ImportReviewItem {
+  queueId     Int       @id @default(autoincrement()) @map("queue_id")
+  jobId       Int       @map("job_id")
+  rowNumber   Int       @map("row_number")
+  issueReason String    @map("issue_reason")
+  rowJson     String?   @map("row_json")
+  status      String    @default("pending")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  resolvedAt  DateTime? @map("resolved_at")
+
+  job ImportJob @relation(fields: [jobId], references: [jobId], onDelete: Cascade)
+
+  @@map("import_review_queue")
+}
+
+// ─── Recycle Bin ─────────────────────────────────────────────
+model DeletedItem {
+  deletedId   Int       @id @default(autoincrement()) @map("deleted_id")
+  entityTable String    @map("entity_table")
+  entityId    Int       @map("entity_id")
+  sourcePath  String?   @map("source_path")
+  dataJson    String    @map("data_json")
+  deletedAt   DateTime  @default(now()) @map("deleted_at")
+  restoredAt  DateTime? @map("restored_at")
+
+  @@map("deleted_items")
+}
+
+// ─── Audit Log ───────────────────────────────────────────────
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  detail    String?
+  username  String?
+  role      String?
+  ipAddress String?  @map("ip_address")
+  method    String?
+  path      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}

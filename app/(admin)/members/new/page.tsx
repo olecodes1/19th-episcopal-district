@@ -1,0 +1,35 @@
+/**
+ * /admin/members/new — Add member form
+ * Replicates forms/add_member.php
+ */
+
+import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import MemberForm from "@/components/members/MemberForm";
+
+export const metadata = { title: "Add Member" };
+
+export default async function NewMemberPage() {
+  const session = await getSession();
+  if (!session) redirect("/auth/sign-in");
+
+  const [conferences, areas, churches] = await Promise.all([
+    db.conference.findMany({ orderBy: { conferenceName: "asc" } }),
+    db.area.findMany({ orderBy: { areaName: "asc" } }),
+    db.church.findMany({ orderBy: { localChurchName: "asc" } }),
+  ]);
+
+  return (
+    <div className="max-w-2xl">
+      <h1 className="text-2xl font-bold text-gray-800 mb-6">Add Member</h1>
+      <MemberForm
+        conferences={conferences}
+        areas={areas}
+        churches={churches}
+        userRole={session.user.role}
+        userConferenceId={session.user.conferenceId}
+      />
+    </div>
+  );
+}
