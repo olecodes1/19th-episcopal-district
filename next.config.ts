@@ -12,14 +12,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
+  // turbopack.rules is dev-only — do not add it here, it breaks the
+  // production build on Vercel which uses webpack, not Turbopack.
 };
 
 export default nextConfig;
