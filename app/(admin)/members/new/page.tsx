@@ -8,6 +8,7 @@ import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import MemberForm from "@/components/members/MemberForm";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Add Member" };
 
 export default async function NewMemberPage() {
