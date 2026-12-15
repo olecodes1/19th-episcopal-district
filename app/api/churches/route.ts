@@ -1,7 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { churchSchema } from "@/lib/validations";
-import { ok, created, unauthorized, badRequest, withErrorHandler } from "@/lib/api-helpers";
+import { ok, created, unauthorized, badRequest, withErrorHandler, pendingForbidden, forbidden } from "@/lib/api-helpers";
+import { getConferenceScope } from "@/lib/auth/roles";
 import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +10,28 @@ export const dynamic = "force-dynamic";
 export const GET = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
   const url = new URL(req.url);
   const sp = url.searchParams;
-  const conferenceId = sp.get("conferenceId") ? parseInt(sp.get("conferenceId")!) : null;
-  const activity = sp.get("activity");
-  const where: Prisma.ChurchWhereInput = { ...(conferenceId && { conferenceId }) };
+  const requestedConferenceId = sp.get("conferenceId") ? parseInt(sp.get("conferenceId")!) : null;
+  const activity = sp.get("activity"); // "active" | "inactive" | null
+
+  const scope = getConferenceScope(session.user, requestedConferenceId);
+  if (scope.kind === "none") return forbidden("Your account is not assigned to a conference.");
+
+  // Build the base where clause
+  const where: Prisma.ChurchWhereInput = {
+    ...(scope.kind === "conference" && { conferenceId: scope.conferenceId }),
+    // Push activity filter to the DB: active = has ≥1 non-deleted member,
+    // inactive = has 0 non-deleted members. Avoids a full table scan in memory.
+    ...(activity === "active" && {
+      members: { some: { deletedAt: null } },
+    }),
+    ...(activity === "inactive" && {
+      members: { none: { deletedAt: null } },
+    }),
+  };
+
   const churches = await db.church.findMany({
     where, orderBy: { localChurchName: "asc" },
     include: {
@@ -22,15 +40,14 @@ export const GET = withErrorHandler(async (req: Request) => {
       _count: { select: { members: { where: { deletedAt: null } } } },
     },
   });
-  const filtered = activity
-    ? churches.filter((c) => activity === "active" ? c._count.members >= 1 : c._count.members === 0)
-    : churches;
-  return ok(filtered);
+  return ok(churches);
 });
 
 export const POST = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
+  if (session.user.role !== "superadmin") return forbidden("Only superadmins can create churches.");
   const body = await req.json();
   const parsed = churchSchema.safeParse(body);
   if (!parsed.success) return badRequest("Validation failed", parsed.error.flatten().fieldErrors);

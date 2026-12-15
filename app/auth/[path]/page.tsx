@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, use } from "react";
 import { authClient } from "@/lib/auth/client";
 import { useRouter } from "next/navigation";
 
 type Mode = "sign-in" | "sign-up";
 
-export default function AuthPage() {
+export default function AuthPage({ params }: { params: Promise<{ path: string }> }) {
+  const { path } = use(params);
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("sign-in");
+  const [mode, setMode] = useState<Mode>(path === "sign-up" ? "sign-up" : "sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,36 +21,43 @@ export default function AuthPage() {
     setError(null);
     setLoading(true);
 
-    if (mode === "sign-up") {
-      const { error: authError } = await authClient.signUp.email({
-        email,
-        password,
-        name,
-      });
-      setLoading(false);
-      if (authError) {
-        setError(authError.message ?? "Sign up failed.");
+    try {
+      if (mode === "sign-up") {
+        const { error: authError } = await authClient.signUp.email({
+          email,
+          password,
+          name,
+        });
+        if (authError) {
+          setError(authError.message ?? "Sign up failed.");
+          return;
+        }
+        // After sign-up, switch to sign-in so they log in with their new account
+        setMode("sign-in");
+        setPassword("");
         return;
       }
-      // After sign-up, switch to sign-in so they log in with their new account
-      setMode("sign-in");
-      setError(null);
-      setPassword("");
-      return;
-    }
 
-    // sign-in
-    const { error: authError } = await authClient.signIn.email({
-      email,
-      password,
-    });
-    setLoading(false);
-    if (authError) {
-      setError(authError.message ?? "Invalid email or password.");
-      return;
+      // sign-in
+      const { error: authError } = await authClient.signIn.email({
+        email,
+        password,
+      });
+      if (authError) {
+        setError(authError.message ?? "Invalid email or password.");
+        return;
+      }
+      router.push("/admin");
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-    router.push("/admin");
-    router.refresh();
   }
 
   return (

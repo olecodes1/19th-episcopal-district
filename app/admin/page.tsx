@@ -4,6 +4,9 @@
  */
 
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import { getConferenceScope } from "@/lib/auth/roles";
+import { redirect } from "next/navigation";
 import StatsCard from "@/components/dashboard/StatsCard";
 import ComponentChart from "@/components/dashboard/ComponentChart";
 import GenderChart from "@/components/dashboard/GenderChart";
@@ -13,8 +16,9 @@ import { Users, Church, MapPin, Layers, CalendarDays, BarChart3, Image as ImageI
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Dashboard" };
 
-async function getDashboardData() {
-  const [
+async function getDashboardData(conferenceId?: number) {
+  const conf = conferenceId != null ? { conferenceId } : {};
+  const [ 
     totalMembers,
     totalEvents,
     totalAreas,
@@ -28,28 +32,28 @@ async function getDashboardData() {
     topEvent,
     bottomEvent,
   ] = await Promise.all([
-    db.member.count({ where: { deletedAt: null } }),
-    db.event.count(),
-    db.area.count(),
+    db.member.count({ where: { deletedAt: null, ...conf } }),
+    db.event.count({ where: conf }),
+    db.area.count({ where: conf }),
     db.conference.count(),
     db.member.groupBy({
       by: ["component"],
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...conf },
       _count: { component: true },
     }),
     db.member.groupBy({
       by: ["gender"],
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...conf },
       _count: { gender: true },
     }),
     db.member.groupBy({
       by: ["joinedYpd"],
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...conf },
       _count: { joinedYpd: true },
     }),
     db.member.groupBy({
       by: ["fullMemberOfChurch"],
-      where: { deletedAt: null },
+      where: { deletedAt: null, ...conf },
       _count: { fullMemberOfChurch: true },
     }),
     db.mediaItem.findMany({
@@ -65,10 +69,12 @@ async function getDashboardData() {
       select: { title: true, slug: true, status: true },
     }),
     db.event.findFirst({
+      where: conf,
       orderBy: { attendanceCount: "desc" },
       select: { eventName: true, attendanceCount: true },
     }),
     db.event.findFirst({
+      where: conf,
       orderBy: { attendanceCount: "asc" },
       select: { eventName: true, attendanceCount: true },
     }),
@@ -76,6 +82,7 @@ async function getDashboardData() {
 
   // Church active/inactive counts
   const allChurches = await db.church.findMany({
+    where: conf,
     select: { churchId: true, _count: { select: { members: { where: { deletedAt: null } } } } },
   });
   const activeChurches = allChurches.filter((c) => c._count.members >= 1).length;
@@ -92,7 +99,14 @@ async function getDashboardData() {
 }
 
 export default async function DashboardPage() {
-  const d = await getDashboardData();
+  const session = await getSession();
+  if (!session) redirect("/auth/sign-in");
+  if (session.user.role === "pending") return null;
+
+  const scope = getConferenceScope(session.user);
+  const conferenceId =
+    scope.kind === "conference" ? scope.conferenceId : scope.kind === "none" ? -1 : undefined;
+  const d = await getDashboardData(conferenceId);
 
   const comp = (code: string) =>
     d.componentBreakdown.find((r) => r.component === code)?._count.component ?? 0;

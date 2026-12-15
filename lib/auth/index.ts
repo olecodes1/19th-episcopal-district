@@ -23,7 +23,7 @@ export type SessionUser = {
   id: string;
   email: string;
   name: string | null;
-  role: "superadmin" | "conference_admin";
+  role: "superadmin" | "conference_admin" | "pending";
   conferenceId: number | null;
 };
 
@@ -47,7 +47,9 @@ export async function getSession(): Promise<AppSession | null> {
       id: user.id,
       email: user.email,
       name: user.name ?? null,
-      role: appUser?.role ?? "conference_admin",
+      // If no app_users row exists (un-provisioned BetterAuth user), default to
+      // "pending" so every data route can gate on it rather than leaking all data.
+      role: appUser?.role ?? "pending",
       conferenceId: appUser?.conferenceId ?? null,
     },
   };

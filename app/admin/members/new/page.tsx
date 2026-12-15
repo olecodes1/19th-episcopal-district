@@ -14,6 +14,10 @@ export const metadata = { title: "Add Member" };
 export default async function NewMemberPage() {
   const session = await getSession();
   if (!session) redirect("/auth/sign-in");
+  if (session.user.role === "pending") return null;
+  if (session.user.role === "conference_admin" && session.user.conferenceId == null) {
+    redirect("/admin");
+  }
 
   const [conferences, areas, churches] = await Promise.all([
     db.conference.findMany({ orderBy: { conferenceName: "asc" } }),

@@ -35,6 +35,14 @@ export function forbidden(message = "Insufficient permissions") {
   return NextResponse.json({ ok: false, message }, { status: 403 });
 }
 
+/**
+ * Returns 403 when the session user has role "pending" (authenticated but not
+ * yet provisioned in app_users). Call this at the top of every data route.
+ */
+export function pendingForbidden() {
+  return forbidden("Your account is pending administrator approval.");
+}
+
 export function notFound(message = "Not found") {
   return NextResponse.json({ ok: false, message }, { status: 404 });
 }

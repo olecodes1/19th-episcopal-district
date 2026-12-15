@@ -13,6 +13,22 @@ export default async function AdminLayout({
   const session = await getSession();
   if (!session) redirect("/auth/sign-in");
 
+  // New sign-ups have no app_users record yet — block them until an admin provisions them.
+  if (session.user.role === "pending") {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+        <div className="card max-w-md p-8 text-center space-y-3">
+          <h1 className="text-xl font-bold text-gray-800">Account pending approval</h1>
+          <p className="text-sm text-gray-500">
+            Your account has been created. An administrator must assign your role and
+            conference before you can use the portal.
+          </p>
+          <p className="text-xs text-gray-400">{session.user.email}</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
       {/* Sidebar — receives { username, role } derived from BetterAuth user */}

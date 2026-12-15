@@ -4,7 +4,7 @@
  */
 import { db } from "@/lib/db";
 
-export type AppRole = "superadmin" | "conference_admin";
+export type AppRole = "superadmin" | "conference_admin" | "pending";
 
 export interface AppUser {
   id: string;
@@ -43,4 +43,32 @@ export async function upsertAppUser(
 export function canManageConference(user: AppUser, conferenceId: number): boolean {
   if (user.role === "superadmin") return true;
   return user.role === "conference_admin" && user.conferenceId === conferenceId;
+}
+
+export type ConferenceScope =
+  | { kind: "all" }
+  | { kind: "conference"; conferenceId: number }
+  | { kind: "none" };
+
+/**
+ * Resolve which conference data a user may see.
+ * - superadmin: all data, or the requested conference filter
+ * - conference_admin: only their own conference; "none" if unassigned
+ * - pending / unknown: "none"
+ */
+export function getConferenceScope(
+  user: { role: string; conferenceId: number | null },
+  requested?: number | null
+): ConferenceScope {
+  if (user.role === "superadmin") {
+    return requested != null && Number.isFinite(requested) && requested > 0
+      ? { kind: "conference", conferenceId: requested }
+      : { kind: "all" };
+  }
+  if (user.role === "conference_admin") {
+    return user.conferenceId != null
+      ? { kind: "conference", conferenceId: user.conferenceId }
+      : { kind: "none" };
+  }
+  return { kind: "none" };
 }

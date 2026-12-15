@@ -2,10 +2,11 @@ import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { memberSchema, paginationSchema } from "@/lib/validations";
 import {
-  ok, created, unauthorized, badRequest, serverError,
-  paginate, withErrorHandler,
+  ok, created, unauthorized, badRequest, serverError, forbidden,
+  paginate, withErrorHandler, pendingForbidden,
 } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
+import { getConferenceScope } from "@/lib/auth/roles";
 import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export const GET = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
 
   const url = new URL(req.url);
   const sp = url.searchParams;
@@ -25,15 +27,17 @@ export const GET = withErrorHandler(async (req: Request) => {
   const search = sp.get("search") ?? "";
   const gender = sp.get("gender") ?? "";
   const component = sp.get("component") ?? "";
-  const conferenceId = sp.get("conferenceId") ? parseInt(sp.get("conferenceId")!) : null;
+  const requestedConferenceId = sp.get("conferenceId")
+    ? parseInt(sp.get("conferenceId")!)
+    : null;
   const joinedYpd = sp.get("joinedYpd") ?? "";
   const fullMemberOfChurch = sp.get("fullMemberOfChurch") ?? "";
   const occupationalStatus = sp.get("occupationalStatus") ?? "";
 
-  const effectiveConferenceId =
-    session.user.role === "conference_admin"
-      ? session.user.conferenceId
-      : conferenceId;
+  const scope = getConferenceScope(session.user, requestedConferenceId);
+  if (scope.kind === "none") {
+    return forbidden("Your account is not assigned to a conference.");
+  }
 
   const where: Prisma.MemberWhereInput = {
     deletedAt: null,
@@ -46,7 +50,7 @@ export const GET = withErrorHandler(async (req: Request) => {
     }),
     ...(gender && { gender }),
     ...(component && { component }),
-    ...(effectiveConferenceId && { conferenceId: effectiveConferenceId }),
+    ...(scope.kind === "conference" && { conferenceId: scope.conferenceId }),
     ...(joinedYpd && { joinedYpd }),
     ...(fullMemberOfChurch && { fullMemberOfChurch }),
     ...(occupationalStatus && { occupationalStatus }),
@@ -75,6 +79,7 @@ export const GET = withErrorHandler(async (req: Request) => {
 export const POST = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
 
   const body = await req.json();
   const parsed = memberSchema.safeParse(body);

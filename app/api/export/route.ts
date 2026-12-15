@@ -8,15 +8,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { unauthorized } from "@/lib/api-helpers";
+import { unauthorized, forbidden, pendingForbidden } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
+import { getConferenceScope } from "@/lib/auth/roles";
+import type { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
 function escapeCsv(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return "";
   const str = String(value);
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
@@ -29,20 +31,44 @@ function row(values: (string | number | null | undefined)[]): string {
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
 
   const sp = req.nextUrl.searchParams;
   const type = sp.get("type") ?? "members";
-  const conferenceId = sp.get("conferenceId") ? parseInt(sp.get("conferenceId")!) : null;
+  const requestedConferenceId = sp.get("conferenceId") ? parseInt(sp.get("conferenceId")!) : null;
 
-  const effectiveConferenceId =
-    session.user.role === "conference_admin" ? session.user.conferenceId : conferenceId;
+  const scope = getConferenceScope(session.user, requestedConferenceId);
+  if (scope.kind === "none") {
+    return forbidden("Your account is not assigned to a conference.");
+  }
 
   if (type === "members") {
+    const search = sp.get("search") ?? "";
+    const gender = sp.get("gender") ?? "";
+    const component = sp.get("component") ?? "";
+    const joinedYpd = sp.get("joinedYpd") ?? "";
+    const fullMemberOfChurch = sp.get("fullMemberOfChurch") ?? "";
+    const occupationalStatus = sp.get("occupationalStatus") ?? "";
+
+    const where: Prisma.MemberWhereInput = {
+      deletedAt: null,
+      ...(scope.kind === "conference" && { conferenceId: scope.conferenceId }),
+      ...(search && {
+        OR: [
+          { name: { contains: search, mode: "insensitive" } },
+          { surnameName: { contains: search, mode: "insensitive" } },
+          { contact: { contains: search } },
+        ],
+      }),
+      ...(gender && { gender }),
+      ...(component && { component }),
+      ...(joinedYpd && { joinedYpd }),
+      ...(fullMemberOfChurch && { fullMemberOfChurch }),
+      ...(occupationalStatus && { occupationalStatus }),
+    };
+
     const members = await db.member.findMany({
-      where: {
-        deletedAt: null,
-        ...(effectiveConferenceId && { conferenceId: effectiveConferenceId }),
-      },
+      where,
       orderBy: [{ surnameName: "asc" }, { name: "asc" }],
       include: {
         conference: { select: { conferenceName: true } },
@@ -84,7 +110,8 @@ export async function GET(req: NextRequest) {
     const csv = [header, ...lines].join("\n");
 
     await auditLog(
-      fromRequest(req, session.user, "EXPORT_MEMBERS", `conferenceId=${effectiveConferenceId}`)
+      fromRequest(req, session.user, "EXPORT_MEMBERS",
+        `conferenceId=${scope.kind === "conference" ? scope.conferenceId : "all"}`)
     );
 
     return new NextResponse(csv, {

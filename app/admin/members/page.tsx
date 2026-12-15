@@ -5,6 +5,7 @@
 
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { getConferenceScope } from "@/lib/auth/roles";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import MemberFilters from "@/components/members/MemberFilters";
@@ -33,39 +34,40 @@ interface SearchParams {
 export default async function MembersPage({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams: Promise<SearchParams>;
 }) {
   const session = await getSession();
   if (!session) redirect("/auth/sign-in");
+  if (session.user.role === "pending") return null;
 
-  const page = Math.max(1, parseInt(searchParams.page ?? "1"));
+  const sp = await searchParams;
+  const page = Math.max(1, parseInt(sp.page ?? "1") || 1);
   const skip = (page - 1) * PER_PAGE;
 
+  const requestedConferenceId = sp.conferenceId ? parseInt(sp.conferenceId) : null;
+  const scope = getConferenceScope(session.user, requestedConferenceId);
+  // Unassigned conference_admin sees no data (-1 matches no conference).
   const effectiveConferenceId =
-    session.user.role === "conference_admin"
-      ? session.user.conferenceId!
-      : searchParams.conferenceId
-      ? parseInt(searchParams.conferenceId)
-      : undefined;
+    scope.kind === "conference" ? scope.conferenceId : scope.kind === "none" ? -1 : undefined;
 
   const where: Prisma.MemberWhereInput = {
     deletedAt: null,
-    ...(searchParams.search && {
+    ...(sp.search && {
       OR: [
-        { name: { contains: searchParams.search, mode: "insensitive" } },
-        { surnameName: { contains: searchParams.search, mode: "insensitive" } },
-        { contact: { contains: searchParams.search } },
+        { name: { contains: sp.search, mode: "insensitive" } },
+        { surnameName: { contains: sp.search, mode: "insensitive" } },
+        { contact: { contains: sp.search } },
       ],
     }),
-    ...(searchParams.gender && { gender: searchParams.gender }),
-    ...(searchParams.component && { component: searchParams.component }),
-    ...(effectiveConferenceId && { conferenceId: effectiveConferenceId }),
-    ...(searchParams.joinedYpd && { joinedYpd: searchParams.joinedYpd }),
-    ...(searchParams.fullMemberOfChurch && {
-      fullMemberOfChurch: searchParams.fullMemberOfChurch,
+    ...(sp.gender && { gender: sp.gender }),
+    ...(sp.component && { component: sp.component }),
+    ...(effectiveConferenceId !== undefined && { conferenceId: effectiveConferenceId }),
+    ...(sp.joinedYpd && { joinedYpd: sp.joinedYpd }),
+    ...(sp.fullMemberOfChurch && {
+      fullMemberOfChurch: sp.fullMemberOfChurch,
     }),
-    ...(searchParams.occupationalStatus && {
-      occupationalStatus: searchParams.occupationalStatus,
+    ...(sp.occupationalStatus && {
+      occupationalStatus: sp.occupationalStatus,
     }),
   };
 
@@ -81,10 +83,23 @@ export default async function MembersPage({
         church: { select: { localChurchName: true } },
       },
     }),
-    db.conference.findMany({ orderBy: { conferenceName: "asc" } }),
+    session.user.role === "superadmin"
+      ? db.conference.findMany({ orderBy: { conferenceName: "asc" } })
+      : Promise.resolve([]),
   ]);
 
   const totalPages = Math.ceil(total / PER_PAGE);
+
+  // Export honours the active filters.
+  const exportParams = new URLSearchParams({ type: "members" });
+  for (const key of [
+    "search", "gender", "component", "conferenceId",
+    "joinedYpd", "fullMemberOfChurch", "occupationalStatus",
+  ]) {
+    const v = sp[key];
+    if (v) exportParams.set(key, v);
+  }
+  const exportHref = `/api/export?${exportParams.toString()}`;
 
   return (
     <div className="space-y-5">
@@ -95,10 +110,7 @@ export default async function MembersPage({
           <p className="text-sm text-gray-500">{total.toLocaleString()} member{total !== 1 ? "s" : ""}</p>
         </div>
         <div className="flex gap-2">
-          <a
-            href="/api/export?type=members"
-            className="btn-secondary text-sm"
-          >
+          <a href={exportHref} className="btn-secondary text-sm">
             <Download size={14} /> Export CSV
           </a>
           <Link href="/admin/members/new" className="btn-primary text-sm">
@@ -114,13 +126,13 @@ export default async function MembersPage({
           name: c.conferenceName,
         }))}
         currentFilters={{
-          search: searchParams.search,
-          gender: searchParams.gender,
-          component: searchParams.component,
-          conferenceId: searchParams.conferenceId,
-          joinedYpd: searchParams.joinedYpd,
-          fullMemberOfChurch: searchParams.fullMemberOfChurch,
-          occupationalStatus: searchParams.occupationalStatus,
+          search: sp.search,
+          gender: sp.gender,
+          component: sp.component,
+          conferenceId: sp.conferenceId,
+          joinedYpd: sp.joinedYpd,
+          fullMemberOfChurch: sp.fullMemberOfChurch,
+          occupationalStatus: sp.occupationalStatus,
         }}
         isSuperAdmin={session.user.role === "superadmin"}
       />
@@ -133,7 +145,7 @@ export default async function MembersPage({
         <Pagination
           currentPage={page}
           totalPages={totalPages}
-          baseParams={searchParams}
+          baseParams={sp}
         />
       )}
     </div>

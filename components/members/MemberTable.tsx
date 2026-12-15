@@ -31,8 +31,13 @@ export default function MemberTable({ members }: Props) {
   async function handleDelete(id: number) {
     if (!confirm("Move this member to the recycle bin?")) return;
     setDeleting(id);
-    await fetch(`/api/members/${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/members/${id}`, { method: "DELETE" });
     setDeleting(null);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message ?? "Failed to delete member. Please try again.");
+      return;
+    }
     router.refresh();
   }
 

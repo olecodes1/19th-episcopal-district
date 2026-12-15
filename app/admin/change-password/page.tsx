@@ -29,27 +29,37 @@ export default function ChangePasswordPage() {
     }
 
     setSaving(true);
-    const res = await fetch("/api/auth/change-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        currentPassword: form.currentPassword,
-        newPassword: form.newPassword,
-      }),
-    });
-    setSaving(false);
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: form.currentPassword,
+          newPassword: form.newPassword,
+          confirmPassword: form.confirmPassword,
+        }),
+      });
 
-    if (!res.ok) {
-      const data = await res.json();
-      setError(data.message ?? "Failed to change password.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.message ?? "Failed to change password.");
+        return;
+      }
+    } catch {
+      setError("Network error. Please try again.");
       return;
+    } finally {
+      setSaving(false);
     }
 
     setSuccess(true);
     // Sign out via BetterAuth so a fresh session is issued with the new credentials.
     setTimeout(async () => {
-      await authClient.signOut();
-      router.push("/auth/sign-in");
+      try {
+        await authClient.signOut();
+      } finally {
+        router.push("/auth/sign-in");
+      }
     }, 2000);
   }
 

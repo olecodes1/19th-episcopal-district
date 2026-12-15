@@ -64,7 +64,7 @@ export default async function LandingPage() {
             Learn More
           </Link>
           <Link
-            href="/dashboard"
+            href="/admin"
             className="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-green-700/50 transition-colors"
           >
             View Dashboard
@@ -101,7 +101,7 @@ export default async function LandingPage() {
             {
               title: "Our District",
               body: "Explore membership across conferences, areas and local churches.",
-              href: "/dashboard",
+              href: "/admin",
               cta: "Explore",
             },
             {

@@ -3,9 +3,10 @@ import { db } from "@/lib/db";
 import { memberSchema } from "@/lib/validations";
 import {
   ok, noContent, unauthorized, forbidden, badRequest, notFound, serverError,
-  withErrorHandler,
+  withErrorHandler, pendingForbidden,
 } from "@/lib/api-helpers";
 import { auditLog, fromRequest } from "@/lib/audit";
+import { getConferenceScope } from "@/lib/auth/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,10 @@ type Ctx = { params: Promise<{ id: string }> };
 export const GET = withErrorHandler(async (_req: Request, ctx: unknown) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
+  const scope = getConferenceScope(session.user);
+  if (scope.kind === "none") return forbidden("Your account is not assigned to a conference.");
+
   const { id: idStr } = await (ctx as Ctx).params;
   const id = parseInt(idStr);
   const member = await db.member.findFirst({
@@ -21,19 +26,26 @@ export const GET = withErrorHandler(async (_req: Request, ctx: unknown) => {
     include: { conference: true, area: true, church: true },
   });
   if (!member) return notFound("Member not found");
+  if (scope.kind === "conference" && member.conferenceId !== scope.conferenceId) {
+    return forbidden("You can only view members in your own conference.");
+  }
   return ok(member);
 });
 
 export const PUT = withErrorHandler(async (req: Request, ctx: unknown) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
+  const scope = getConferenceScope(session.user);
+  if (scope.kind === "none") return forbidden("Your account is not assigned to a conference.");
+
   const { id: idStr } = await (ctx as Ctx).params;
   const id = parseInt(idStr);
 
   const existing = await db.member.findFirst({ where: { memberId: id, deletedAt: null } });
   if (!existing) return notFound("Member not found");
 
-  if (session.user.role === "conference_admin" && existing.conferenceId !== session.user.conferenceId) {
+  if (scope.kind === "conference" && existing.conferenceId !== scope.conferenceId) {
     return forbidden("You can only edit members in your own conference.");
   }
 
@@ -42,6 +54,10 @@ export const PUT = withErrorHandler(async (req: Request, ctx: unknown) => {
   if (!parsed.success) return badRequest("Validation failed", parsed.error.flatten().fieldErrors);
 
   const data = parsed.data;
+  if (session.user.role === "conference_admin" && data.conferenceId !== session.user.conferenceId) {
+    return forbidden("You can only keep members in your own conference.");
+  }
+
   try {
     const updated = await db.member.update({
       where: { memberId: id },
@@ -70,13 +86,17 @@ export const PUT = withErrorHandler(async (req: Request, ctx: unknown) => {
 export const DELETE = withErrorHandler(async (req: Request, ctx: unknown) => {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (session.user.role === "pending") return pendingForbidden();
+  const scope = getConferenceScope(session.user);
+  if (scope.kind === "none") return forbidden("Your account is not assigned to a conference.");
+
   const { id: idStr } = await (ctx as Ctx).params;
   const id = parseInt(idStr);
 
   const existing = await db.member.findFirst({ where: { memberId: id, deletedAt: null } });
   if (!existing) return notFound("Member not found");
 
-  if (session.user.role === "conference_admin" && existing.conferenceId !== session.user.conferenceId) {
+  if (scope.kind === "conference" && existing.conferenceId !== scope.conferenceId) {
     return forbidden("You can only delete members in your own conference.");
   }
 
