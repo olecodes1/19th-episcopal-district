@@ -57,12 +57,12 @@ export default async function LandingPage() {
           Young People&apos;s and Children&apos;s Division
         </p>
         <div className="flex gap-4 justify-center">
-          <Link
-            href="/about"
+          <a
+            href="#stats"
             className="bg-white text-green-700 font-semibold px-6 py-3 rounded-lg hover:bg-green-50 transition-colors"
           >
             Learn More
-          </Link>
+          </a>
           <Link
             href="/admin"
             className="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-green-700/50 transition-colors"
@@ -73,7 +73,7 @@ export default async function LandingPage() {
       </section>
 
       {/* Stats */}
-      <section className="max-w-5xl mx-auto px-4 py-16">
+      <section id="stats" className="max-w-5xl mx-auto px-4 py-16">
         <h2 className="text-2xl font-bold text-center text-gray-800 mb-10">
           District at a Glance
         </h2>
@@ -107,13 +107,13 @@ export default async function LandingPage() {
             {
               title: "Events & Activities",
               body: "Discover district events and their attendance records.",
-              href: "/events",
+              href: "/admin/events",
               cta: "View Events",
             },
             {
               title: "Our History",
               body: "Rich legacy through stories, media and historical milestones.",
-              href: "/history",
+              href: "/admin/history/stories",
               cta: "Our Story",
             },
           ].map((card) => (
