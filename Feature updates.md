@@ -1,0 +1,3 @@
+- Validation on all user inputs
+- User feedeabck modal to update user on buttons clicked ex: currently the signing in buttons load forever without prviding error or progress
+- in fact the sign in and sign up do not work or go to the next page
