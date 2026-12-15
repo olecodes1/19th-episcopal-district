@@ -1,12 +1,33 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-50: #f0fdf4;
+  --color-brand-100: #dcfce7;
+  --color-brand-200: #bbf7d0;
+  --color-brand-300: #86efac;
+  --color-brand-400: #4ade80;
+  --color-brand-500: #22c55e;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #15803d;
+  --color-brand-800: #166534;
+  --color-brand-900: #14532d;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
+  --color-gold-500: #f59e0b;
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   :root {
     --brand: 142 71% 45%;
   }
 
   body {
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
   }
 }
 
@@ -17,42 +38,47 @@
  */
 
 @utility card {
-  @apply bg-white rounded-lg shadow-sm border border-gray-100;
+  @apply bg-white rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)] border border-slate-200/70;
 }
 
 @utility stat-card {
-  @apply bg-white rounded-lg shadow-sm border border-gray-100 border-l-4 p-4;
+  @apply bg-white rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.12)] border border-slate-200/70 border-l-4 p-5;
+}
+
+@utility glass {
+  @apply bg-white/75 backdrop-blur-xl border border-white/60;
 }
 
 @utility field-label {
-  @apply block text-sm font-medium text-gray-700 mb-1;
+  @apply block text-sm font-medium text-slate-700 mb-1.5;
 }
 
 @utility field-input {
-  @apply w-full rounded-md border border-gray-300 px-3 py-2 text-sm
-         focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent
-         disabled:bg-gray-50 disabled:text-gray-500;
+  @apply w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm
+         bg-white placeholder:text-slate-400
+         focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500
+         disabled:bg-slate-50 disabled:text-slate-500 transition;
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center gap-2 rounded-md bg-green-600 px-4 py-2
-         text-sm font-medium text-white hover:bg-green-700
-         focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2
-         disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5
+         text-sm font-semibold text-white shadow-sm shadow-brand-700/25
+         hover:bg-brand-800 hover:shadow-md hover:shadow-brand-700/30
+         focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+         disabled:opacity-50 disabled:cursor-not-allowed transition-all;
 }
 
 @utility btn-secondary {
-  @apply inline-flex items-center gap-2 rounded-md border border-gray-300
-         bg-white px-4 py-2 text-sm font-medium text-gray-700
-         hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500
-         focus:ring-offset-2 transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300
+         bg-white px-5 py-2.5 text-sm font-semibold text-slate-700
+         hover:bg-slate-50 hover:border-slate-400
+         focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition-all;
 }
 
 @utility btn-danger {
-  @apply inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2
-         text-sm font-medium text-white hover:bg-red-700
-         focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2
-         disabled:opacity-50 transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5
+         text-sm font-semibold text-white shadow-sm shadow-red-600/25
+         hover:bg-red-700 disabled:opacity-50 transition-all;
 }
 
 @utility badge {
@@ -60,21 +86,49 @@
 }
 
 @utility badge-green {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-100 text-green-800;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-brand-100 text-brand-800 ring-1 ring-brand-200;
 }
 
 @utility badge-blue {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-100 text-blue-800;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-blue-100 text-blue-800 ring-1 ring-blue-200;
 }
 
 @utility badge-yellow {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-800;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-800 ring-1 ring-amber-200;
 }
 
 @utility badge-red {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-100 text-red-800;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-800 ring-1 ring-red-200;
 }
 
 @utility badge-gray {
-  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700;
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-100 text-slate-700 ring-1 ring-slate-200;
+}
+
+/* Gradient text for hero accents */
+@utility text-gradient {
+  @apply bg-gradient-to-r from-brand-600 via-emerald-500 to-teal-500 bg-clip-text text-transparent;
+}
+
+/* Decorative blurred blobs used behind heroes */
+@utility blob {
+  @apply absolute rounded-full blur-3xl opacity-60 pointer-events-none;
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-18px); }
+}
+
+@utility animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+@keyframes float-slower {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-26px) rotate(3deg); }
+}
+
+@utility animate-float-slower {
+  animation: float-slower 11s ease-in-out infinite;
 }

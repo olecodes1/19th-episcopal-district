@@ -83,25 +83,54 @@ export default function AuthPage() {
   }
 
   const inputClass = (hasError: boolean) =>
-    `w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-gray-50 disabled:text-gray-500 ${
-      hasError ? "border-red-400 focus:ring-red-400" : "border-gray-300"
+    `w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 transition disabled:bg-slate-50 disabled:text-slate-500 ${
+      hasError
+        ? "border-red-400 focus:ring-red-400/40"
+        : "border-slate-300 focus:ring-brand-500/40 focus:border-brand-500"
     }`;
 
   return (
-    <main className="min-h-screen bg-green-700 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-sm bg-white rounded-xl shadow-lg p-8">
-        {/* Branding */}
-        <div className="text-center mb-6">
-          <h1 className="text-xl font-bold text-gray-800">19th Episcopal District</h1>
-          <p className="text-sm text-gray-500 mt-1">YPCD Admin Portal</p>
+    <main className="min-h-screen bg-slate-50 flex">
+      {/* Brand panel */}
+      <div className="hidden lg:flex lg:w-[46%] relative overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-teal-700 text-white flex-col justify-between p-12">
+        <div className="blob bg-white/10 w-80 h-80 -top-24 -right-24" />
+        <div className="blob bg-gold-400/20 w-72 h-72 -bottom-28 -left-16" />
+        <div className="relative">
+          <h1 className="text-3xl font-extrabold tracking-tight">19th Episcopal District</h1>
+          <p className="text-brand-200 text-sm font-medium tracking-[0.2em] uppercase mt-1">
+            YPCD Admin Portal
+          </p>
+        </div>
+        <div className="relative">
+          <p className="text-2xl font-bold leading-snug mb-3">
+            Faith. Fellowship. Future.
+          </p>
+          <p className="text-brand-100 text-sm leading-relaxed max-w-sm">
+            Officer access to the district portal — membership, events, reports
+            and history for the Young People&apos;s &amp; Children&apos;s Division.
+          </p>
+        </div>
+        <p className="relative text-xs text-brand-300">
+          © {new Date().getFullYear()} 19th Episcopal District
+        </p>
+      </div>
+
+      {/* Form panel */}
+      <div className="flex-1 flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <div className="text-center mb-8 lg:hidden">
+          <h1 className="text-2xl font-extrabold text-slate-900">19th Episcopal District</h1>
+          <p className="text-sm text-slate-500 mt-1 font-medium tracking-wide uppercase text-brand-700">
+            YPCD Admin Portal
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="card p-8 space-y-5 shadow-xl shadow-slate-900/5">
           {notice && (
             <div
               role="status"
               aria-live="polite"
-              className="bg-green-50 border border-green-200 text-green-800 text-sm rounded-md px-4 py-3"
+              className="bg-brand-50 border border-brand-200 text-brand-800 text-sm rounded-xl px-4 py-3"
             >
               {notice}
             </div>
@@ -110,16 +139,14 @@ export default function AuthPage() {
           {error && (
             <div
               role="alert"
-              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3"
+              className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3"
             >
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-              Email
-            </label>
+            <label htmlFor="email" className="field-label">Email</label>
             <input
               id="email"
               type="email"
@@ -142,9 +169,7 @@ export default function AuthPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
+            <label htmlFor="password" className="field-label">Password</label>
             <div className="relative">
               <input
                 id="password"
@@ -165,7 +190,7 @@ export default function AuthPage() {
                 onClick={() => setShowPassword((v) => !v)}
                 disabled={loading}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-gray-500 hover:text-gray-700 disabled:opacity-60"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-slate-800 disabled:opacity-60"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -180,7 +205,7 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-green-700 hover:bg-green-800 text-white font-medium text-sm py-2.5 rounded-lg transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="btn-primary w-full py-3 text-base"
           >
             {loading && (
               <span
@@ -191,6 +216,7 @@ export default function AuthPage() {
             {loading ? "Signing in…" : "Sign In"}
           </button>
         </form>
+      </div>
       </div>
     </main>
   );

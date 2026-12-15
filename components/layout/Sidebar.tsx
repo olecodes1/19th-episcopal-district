@@ -7,8 +7,11 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Users, Church, MapPin, Layers,
   CalendarDays, Image as ImageIcon, BookOpen, BarChart3,
-  Trash2, BookMarked, UserCog, type LucideIcon,
+  Trash2, BookMarked, UserCog, ArrowLeft, LogOut,
 } from "lucide-react";
+import { authClient } from "@/lib/auth/client";
+import { useRouter } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
 
 interface SidebarProps {
   user: { username?: string | null; role?: string };
@@ -41,23 +44,43 @@ const superadminItems: NavItem[] = [
 
 export default function Sidebar({ user }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const items = [...navItems, ...(user.role === "superadmin" ? superadminItems : [])];
 
-  const isActive = (href: string, exact?: boolean) => {
-    if (exact) return pathname === href;
-    return pathname.startsWith(href);
-  };
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname.startsWith(href);
+
+  async function handleSignOut() {
+    await authClient.signOut();
+    router.push("/auth/sign-in");
+    router.refresh();
+  }
 
   return (
-    <aside className="hidden md:flex flex-col w-56 bg-green-800 text-white shrink-0">
+    <aside className="hidden md:flex flex-col w-60 shrink-0 bg-gradient-to-b from-brand-900 via-brand-900 to-emerald-950 text-white">
       {/* Brand */}
-      <div className="flex items-center gap-2 px-4 py-4 border-b border-green-700">
-        <Image src="/19thDistrict.png" alt="Logo" width={32} height={32} className="rounded-full" />
-        <span className="text-sm font-semibold leading-tight">19th Episcopal District</span>
-      </div>
+      <Link href="/admin" className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
+        <Image
+          src="/19thDistrict.png"
+          alt="Logo"
+          width={36}
+          height={36}
+          className="rounded-full ring-2 ring-white/20"
+        />
+        <span className="leading-tight">
+          <span className="block text-sm font-bold">19th Episcopal District</span>
+          <span className="block text-[10px] font-semibold tracking-[0.18em] uppercase text-brand-300">
+            Admin Portal
+          </span>
+        </span>
+      </Link>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-        {[...navItems, ...(user.role === "superadmin" ? superadminItems : [])].map((item) => {
+      <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <p className="px-3 pb-2 text-[10px] font-bold tracking-[0.18em] uppercase text-brand-300/70">
+          Manage
+        </p>
+        {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href, item.exact);
           return (
@@ -65,23 +88,47 @@ export default function Sidebar({ user }: SidebarProps) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-2.5 px-3 py-2 rounded-md text-sm transition-colors",
+                "group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all",
                 active
-                  ? "bg-white/20 text-white font-medium"
-                  : "text-green-200 hover:bg-white/10 hover:text-white"
+                  ? "bg-white/15 text-white font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
+                  : "text-brand-100/80 hover:bg-white/10 hover:text-white"
               )}
             >
-              <Icon size={16} />
+              {active && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-1 rounded-r-full bg-gold-400" />
+              )}
+              <Icon
+                size={17}
+                className={cn("shrink-0 transition-colors", active ? "text-gold-300" : "text-brand-300/70 group-hover:text-brand-200")}
+              />
               {item.label}
             </Link>
           );
         })}
       </nav>
 
-      {/* User info */}
-      <div className="px-4 py-3 border-t border-green-700 text-xs text-green-300">
-        <div className="font-medium text-white">{user.username}</div>
-        <div className="capitalize">{user.role?.replace("_", " ")}</div>
+      {/* Footer */}
+      <div className="px-3 pb-4 space-y-1 border-t border-white/10 pt-4">
+        <Link
+          href="/"
+          className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm text-brand-100/80 hover:bg-white/10 hover:text-white transition-all"
+        >
+          <ArrowLeft size={16} className="text-brand-300/70" />
+          Back to Website
+        </Link>
+        <button
+          onClick={handleSignOut}
+          className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm text-brand-100/80 hover:bg-white/10 hover:text-white transition-all"
+        >
+          <LogOut size={16} className="text-brand-300/70" />
+          Sign Out
+        </button>
+        <div className="px-3.5 pt-2">
+          <div className="text-xs font-semibold text-white truncate">{user.username}</div>
+          <div className="text-[11px] text-brand-300 capitalize">
+            {user.role?.replace("_", " ")}
+          </div>
+        </div>
       </div>
     </aside>
   );

@@ -16,7 +16,7 @@ export default async function AdminLayout({
   // New sign-ups have no app_users record yet — block them until an admin provisions them.
   if (session.user.role === "pending") {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <main className="min-h-screen flex items-center justify-center bg-slate-100 px-4">
         <div className="card max-w-md p-8 text-center space-y-3">
           <h1 className="text-xl font-bold text-gray-800">Account pending approval</h1>
           <p className="text-sm text-gray-500">
@@ -30,7 +30,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-slate-100">
       {/* Sidebar — receives { username, role } derived from BetterAuth user */}
       <Sidebar
         user={{
