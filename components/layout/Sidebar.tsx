@@ -7,14 +7,21 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Users, Church, MapPin, Layers,
   CalendarDays, Image as ImageIcon, BookOpen, BarChart3,
-  Trash2, BookMarked,
+  Trash2, BookMarked, UserCog, type LucideIcon,
 } from "lucide-react";
 
 interface SidebarProps {
   user: { username?: string | null; role?: string };
 }
 
-const navItems = [
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  exact?: boolean;
+}
+
+const navItems: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
   { label: "Members", href: "/admin/members", icon: Users },
   { label: "Conferences", href: "/admin/conferences", icon: Layers },
@@ -26,6 +33,10 @@ const navItems = [
   { label: "YPD Booklet", href: "/admin/history/booklet", icon: BookMarked },
   { label: "Reports", href: "/admin/reports", icon: BarChart3 },
   { label: "Recycle Bin", href: "/admin/recycle-bin", icon: Trash2 },
+];
+
+const superadminItems: NavItem[] = [
+  { label: "Users", href: "/admin/users", icon: UserCog },
 ];
 
 export default function Sidebar({ user }: SidebarProps) {
@@ -46,7 +57,7 @@ export default function Sidebar({ user }: SidebarProps) {
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
-        {navItems.map((item) => {
+        {[...navItems, ...(user.role === "superadmin" ? superadminItems : [])].map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href, item.exact);
           return (

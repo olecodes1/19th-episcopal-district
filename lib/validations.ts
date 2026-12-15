@@ -147,6 +147,24 @@ export const storyPageSchema = z.object({
   mediaIdsJson: z.string().optional().nullable(),
 });
 
+// ─── Admin Users ──────────────────────────────────────────────
+export const appRoleSchema = z.enum(["superadmin", "conference_admin"]);
+
+export const createUserSchema = z.object({
+  name: z.string().min(2, "Name required"),
+  email: z.string().email("Valid email required"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  role: appRoleSchema,
+  conferenceId: z.coerce.number().int().positive().optional().nullable(),
+});
+
+export const updateUserSchema = z.object({
+  name: z.string().min(2, "Name required").optional(),
+  role: appRoleSchema.optional(),
+  conferenceId: z.coerce.number().int().positive().nullable().optional(),
+  password: z.string().min(8, "Password must be at least 8 characters").optional(),
+});
+
 // ─── Pagination ───────────────────────────────────────────────
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),

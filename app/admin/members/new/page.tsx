@@ -19,10 +19,21 @@ export default async function NewMemberPage() {
     redirect("/admin");
   }
 
+  // conference_admin only needs their own conference's lookups.
+  const confScope =
+    session.user.role === "conference_admin" && session.user.conferenceId != null
+      ? { conferenceId: session.user.conferenceId }
+      : {};
+
   const [conferences, areas, churches] = await Promise.all([
-    db.conference.findMany({ orderBy: { conferenceName: "asc" } }),
-    db.area.findMany({ orderBy: { areaName: "asc" } }),
-    db.church.findMany({ orderBy: { localChurchName: "asc" } }),
+    session.user.role === "superadmin"
+      ? db.conference.findMany({ orderBy: { conferenceName: "asc" } })
+      : db.conference.findMany({
+          where: { conferenceId: session.user.conferenceId ?? -1 },
+          orderBy: { conferenceName: "asc" },
+        }),
+    db.area.findMany({ where: confScope, orderBy: { areaName: "asc" } }),
+    db.church.findMany({ where: confScope, orderBy: { localChurchName: "asc" } }),
   ]);
 
   return (

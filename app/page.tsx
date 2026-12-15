@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import PublicHeader from "@/components/public/PublicHeader";
+import PublicFooter from "@/components/public/PublicFooter";
 
 export const dynamic = "force-dynamic";
 
@@ -28,20 +30,8 @@ export default async function LandingPage() {
   const stats = await getStats();
 
   return (
-    <main className="min-h-screen bg-white">
-      {/* Nav */}
-      <nav className="bg-green-700 text-white px-6 py-3 flex items-center justify-between shadow">
-        <div className="flex items-center gap-3">
-          <Image src="/19thDistrict.png" alt="Logo" width={36} height={36} className="rounded-full" />
-          <span className="font-semibold text-lg">19th Episcopal District</span>
-        </div>
-        <Link
-          href="/login"
-          className="bg-white text-green-700 text-sm font-medium px-4 py-1.5 rounded-md hover:bg-green-50 transition-colors"
-        >
-          Admin Login
-        </Link>
-      </nav>
+    <div className="min-h-screen bg-white flex flex-col">
+      <PublicHeader />
 
       {/* Hero */}
       <section className="text-center py-20 px-4 bg-gradient-to-b from-green-700 to-green-600 text-white">
@@ -64,10 +54,10 @@ export default async function LandingPage() {
             Learn More
           </a>
           <Link
-            href="/admin"
+            href="/about"
             className="border-2 border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-green-700/50 transition-colors"
           >
-            View Dashboard
+            About Us
           </Link>
         </div>
       </section>
@@ -100,20 +90,20 @@ export default async function LandingPage() {
           {[
             {
               title: "Our District",
-              body: "Explore membership across conferences, areas and local churches.",
-              href: "/admin",
-              cta: "Explore",
+              body: "Explore our conferences, areas and local churches.",
+              href: "/about",
+              cta: "Learn More",
             },
             {
               title: "Events & Activities",
-              body: "Discover district events and their attendance records.",
-              href: "/admin/events",
+              body: "Discover district events and gatherings.",
+              href: "/events",
               cta: "View Events",
             },
             {
               title: "Our History",
               body: "Rich legacy through stories, media and historical milestones.",
-              href: "/admin/history/stories",
+              href: "/history",
               cta: "Our Story",
             },
           ].map((card) => (
@@ -131,9 +121,8 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <footer className="bg-green-800 text-green-200 text-center py-6 text-sm">
-        © {new Date().getFullYear()} 19th Episcopal District — YPCD
-      </footer>
-    </main>
+      <div className="flex-1" />
+      <PublicFooter />
+    </div>
   );
 }

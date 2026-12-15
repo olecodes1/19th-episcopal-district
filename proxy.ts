@@ -23,6 +23,10 @@ function getMiddleware(): NeonAuthMiddleware {
       publicRoutes: [
         "/",
         "/login",
+        "/about",
+        "/events",
+        "/history",
+        "/churches",
         "/api/health",
       ],
     });

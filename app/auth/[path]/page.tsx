@@ -1,22 +1,16 @@
 "use client";
 
-import { useState, use, useEffect } from "react";
+import { useState } from "react";
 import { authClient } from "@/lib/auth/client";
 
-type Mode = "sign-in" | "sign-up";
-
 type FieldErrors = {
-  name?: string;
   email?: string;
   password?: string;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function AuthPage({ params }: { params: Promise<{ path: string }> }) {
-  const { path } = use(params);
-  const [mode, setMode] = useState<Mode>(path === "sign-up" ? "sign-up" : "sign-in");
-  const [name, setName] = useState("");
+export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -25,30 +19,10 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Keep the URL in step with the selected tab so refresh and back keep mode.
-  useEffect(() => {
-    const target = mode === "sign-up" ? "/auth/sign-up" : "/auth/sign-in";
-    if (typeof window !== "undefined" && window.location.pathname !== target) {
-      window.history.replaceState(null, "", target);
-    }
-  }, [mode]);
-
-  function switchMode(next: Mode) {
-    setMode(next);
-    setError(null);
-    setFieldErrors({});
-    setNotice(null);
-    if (next === "sign-in") setShowPassword(false);
-  }
-
   function validate(): FieldErrors {
     const errors: FieldErrors = {};
-    const trimmedName = name.trim();
     const trimmedEmail = email.trim();
 
-    if (mode === "sign-up" && trimmedName.length < 2) {
-      errors.name = "Enter your full name (at least 2 characters).";
-    }
     if (!trimmedEmail) {
       errors.email = "Enter your email address.";
     } else if (!EMAIL_RE.test(trimmedEmail)) {
@@ -56,8 +30,6 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
     }
     if (!password) {
       errors.password = "Enter your password.";
-    } else if (mode === "sign-up" && password.length < 8) {
-      errors.password = "Password must be at least 8 characters.";
     }
     return errors;
   }
@@ -72,31 +44,10 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
     if (Object.keys(errors).length > 0) return;
 
     setLoading(true);
-    const trimmedEmail = email.trim();
-    const trimmedName = name.trim();
 
     try {
-      if (mode === "sign-up") {
-        const { error: authError } = await authClient.signUp.email({
-          email: trimmedEmail,
-          password,
-          name: trimmedName,
-        });
-        if (authError) {
-          setError(authError.message ?? "Could not create the account. Please try again.");
-          return;
-        }
-        // Switch to sign-in so the user signs in with the new account.
-        setMode("sign-in");
-        setPassword("");
-        setShowPassword(false);
-        setNotice("Account created. Sign in with your email and password.");
-        return;
-      }
-
-      // sign-in
       const { error: authError } = await authClient.signIn.email({
-        email: trimmedEmail,
+        email: email.trim(),
         password,
       });
       if (authError) {
@@ -112,8 +63,6 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
       // Success — show feedback, then do a full navigation so cookies and the
       // server-side route guard see the new session.
       setNotice("Signed in. Redirecting to the dashboard…");
-      // Full navigation guarantees the new session cookie reaches the server
-      // and the route guard for /admin.
       window.location.assign("/admin");
     } catch (err) {
       setError(
@@ -147,34 +96,6 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
           <p className="text-sm text-gray-500 mt-1">YPCD Admin Portal</p>
         </div>
 
-        {/* Mode tabs */}
-        <div className="flex rounded-lg border border-gray-200 mb-6 overflow-hidden">
-          <button
-            type="button"
-            onClick={() => switchMode("sign-in")}
-            disabled={loading}
-            className={`flex-1 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              mode === "sign-in"
-                ? "bg-green-700 text-white"
-                : "bg-white text-gray-500 hover:bg-gray-50"
-            }`}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode("sign-up")}
-            disabled={loading}
-            className={`flex-1 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              mode === "sign-up"
-                ? "bg-green-700 text-white"
-                : "bg-white text-gray-500 hover:bg-gray-50"
-            }`}
-          >
-            Sign Up
-          </button>
-        </div>
-
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           {notice && (
             <div
@@ -192,33 +113,6 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
               className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-md px-4 py-3"
             >
               {error}
-            </div>
-          )}
-
-          {mode === "sign-up" && (
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name
-              </label>
-              <input
-                id="name"
-                type="text"
-                autoComplete="name"
-                disabled={loading}
-                aria-invalid={Boolean(fieldErrors.name)}
-                aria-describedby={fieldErrors.name ? "name-error" : undefined}
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  clearFieldError("name");
-                }}
-                className={inputClass(Boolean(fieldErrors.name))}
-              />
-              {fieldErrors.name && (
-                <p id="name-error" className="mt-1 text-xs text-red-600">
-                  {fieldErrors.name}
-                </p>
-              )}
             </div>
           )}
 
@@ -255,16 +149,10 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+                autoComplete="current-password"
                 disabled={loading}
                 aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={
-                  fieldErrors.password
-                    ? "password-error"
-                    : mode === "sign-up"
-                    ? "password-hint"
-                    : undefined
-                }
+                aria-describedby={fieldErrors.password ? "password-error" : undefined}
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
@@ -282,15 +170,11 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
-            {fieldErrors.password ? (
+            {fieldErrors.password && (
               <p id="password-error" className="mt-1 text-xs text-red-600">
                 {fieldErrors.password}
               </p>
-            ) : mode === "sign-up" ? (
-              <p id="password-hint" className="mt-1 text-xs text-gray-500">
-                Use at least 8 characters.
-              </p>
-            ) : null}
+            )}
           </div>
 
           <button
@@ -304,13 +188,7 @@ export default function AuthPage({ params }: { params: Promise<{ path: string }>
                 className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
               />
             )}
-            {loading
-              ? mode === "sign-up"
-                ? "Creating account…"
-                : "Signing in…"
-              : mode === "sign-up"
-              ? "Create Account"
-              : "Sign In"}
+            {loading ? "Signing in…" : "Sign In"}
           </button>
         </form>
       </div>
