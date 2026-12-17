@@ -8,8 +8,8 @@ import { getSession } from "@/lib/auth";
 import { getConferenceScope } from "@/lib/auth/roles";
 import { redirect } from "next/navigation";
 import StatsCard from "@/components/dashboard/StatsCard";
-import ComponentChart from "@/components/dashboard/ComponentChart";
-import GenderChart from "@/components/dashboard/GenderChart";
+import GenericBar from "@/components/charts/GenericBar";
+import GenericPie from "@/components/charts/GenericPie";
 import Link from "next/link";
 import { Users, Church, MapPin, Layers, CalendarDays, BarChart3, Image as ImageIcon, BookOpen, UserPlus, PlusCircle } from "lucide-react";
 
@@ -31,6 +31,9 @@ async function getDashboardData(conferenceId?: number) {
     latestStories,
     topEvent,
     bottomEvent,
+    conferenceBreakdown,
+    conferences,
+    topEvents,
   ] = await Promise.all([
     db.member.count({ where: { deletedAt: null, ...conf } }),
     db.event.count({ where: conf }),
@@ -78,6 +81,21 @@ async function getDashboardData(conferenceId?: number) {
       orderBy: { attendanceCount: "asc" },
       select: { eventName: true, attendanceCount: true },
     }),
+    db.member.groupBy({
+      by: ["conferenceId"],
+      where: { deletedAt: null, ...conf },
+      _count: { conferenceId: true },
+    }),
+    db.conference.findMany({
+      select: { conferenceId: true, conferenceName: true },
+      orderBy: { conferenceName: "asc" },
+    }),
+    db.event.findMany({
+      where: { ...conf, attendanceCount: { gt: 0 } },
+      orderBy: { attendanceCount: "desc" },
+      take: 6,
+      select: { eventName: true, attendanceCount: true, eventDate: true },
+    }),
   ]);
 
   // Church active/inactive counts
@@ -95,6 +113,7 @@ async function getDashboardData(conferenceId?: number) {
     ypdBreakdown, fullChurchBreakdown,
     latestMedia, latestStories,
     topEvent, bottomEvent,
+    conferenceBreakdown, conferences, topEvents,
   };
 }
 
@@ -116,6 +135,29 @@ export default async function DashboardPage() {
     d.ypdBreakdown.find((r) => r.joinedYpd === v)?._count.joinedYpd ?? 0;
   const fullChurch = (v: string) =>
     d.fullChurchBreakdown.find((r) => r.fullMemberOfChurch === v)?._count.fullMemberOfChurch ?? 0;
+
+  const compData = [
+    { name: "Mother Sunbeam", value: comp("MB") },
+    { name: "Allen Stars", value: comp("AS") },
+    { name: "Youth", value: comp("Y") },
+    { name: "Young Adults", value: comp("YA") },
+  ];
+  const genderData = [
+    { name: "Male", value: gender("M") },
+    { name: "Female", value: gender("F") },
+  ];
+  const confName = (id: number) =>
+    d.conferences.find((c) => c.conferenceId === id)?.conferenceName ?? `#${id}`;
+  const conferenceData = d.conferenceBreakdown.map((r) => ({
+    name: r.conferenceId == null ? "Unassigned" : confName(r.conferenceId),
+    value: r._count.conferenceId,
+  }));
+  const topEventsData = d.topEvents.map((e) => ({
+    name: e.eventName.length > 22 ? `${e.eventName.slice(0, 20)}…` : e.eventName,
+    value: e.attendanceCount,
+  }));
+  const isAllConferences = conferenceId === undefined;
+  const hasCharts = d.totalMembers > 0 || d.totalEvents > 0;
 
   return (
     <div className="space-y-6">
@@ -156,30 +198,13 @@ export default async function DashboardPage() {
               </div>
             ))}
           </div>
-          <ComponentChart
-            data={[
-              { name: "Mother Sunbeam", value: comp("MB") },
-              { name: "Allen Stars", value: comp("AS") },
-              { name: "Youth", value: comp("Y") },
-              { name: "Young Adults", value: comp("YA") },
-            ]}
-          />
+          <GenericBar data={compData} height={140} />
         </div>
 
         {/* Gender chart */}
         <div className="card p-5">
-          <h2 className="font-semibold text-gray-700 mb-4">Members by Gender</h2>
-          <GenderChart male={gender("M")} female={gender("F")} />
-          <div className="flex justify-center gap-6 mt-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">{gender("M")}</div>
-              <div className="text-xs text-gray-500">Male</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-pink-500">{gender("F")}</div>
-              <div className="text-xs text-gray-500">Female</div>
-            </div>
-          </div>
+          <h2 className="font-semibold text-slate-700 mb-2">Members by Gender</h2>
+          <GenericPie data={genderData} height={170} colors={["#0284c7", "#db2777"]} />
         </div>
 
         {/* Quick actions */}
@@ -209,23 +234,30 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Attendance + Media + Stories */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="card p-5">
-          <h2 className="font-semibold text-gray-700 mb-3">Attendance Snapshot</h2>
-          <div className="space-y-2 text-sm">
-            <div>
-              <span className="text-gray-500">Top event: </span>
-              <strong>{d.topEvent?.eventName ?? "—"}</strong>
-              {d.topEvent && <span className="text-gray-400"> ({d.topEvent.attendanceCount})</span>}
+      {/* Second chart row: conferences + event attendance */}
+      {(isAllConferences || topEventsData.length > 0) && hasCharts && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {isAllConferences && conferenceData.length > 1 && (
+            <div className="card p-5">
+              <h2 className="font-semibold text-slate-700 mb-2">Members by Conference</h2>
+              <GenericBar data={conferenceData} height={190} />
             </div>
-            <div>
-              <span className="text-gray-500">Lowest event: </span>
-              <strong>{d.bottomEvent?.eventName ?? "—"}</strong>
-              {d.bottomEvent && <span className="text-gray-400"> ({d.bottomEvent.attendanceCount})</span>}
+          )}
+          {topEventsData.length > 0 && (
+            <div className="card p-5">
+              <h2 className="font-semibold text-slate-700 mb-2">Top Events by Attendance</h2>
+              <GenericBar
+                data={topEventsData}
+                height={190}
+                colors={["#d97706", "#0284c7", "#15803d", "#7c3aed", "#0891b2", "#db2777"]}
+              />
             </div>
-          </div>
+          )}
         </div>
+      )}
+
+      {/* Media + Stories */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
         <div className="card p-5">
           <h2 className="font-semibold text-gray-700 mb-3">Latest Media</h2>
@@ -269,30 +301,26 @@ export default async function DashboardPage() {
       {/* YPD + Full Church member stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="card p-5">
-          <h2 className="font-semibold text-gray-700 mb-3">Joined YPD</h2>
-          <div className="flex gap-8">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-green-600">{ypd("Yes")}</div>
-              <div className="text-xs text-gray-500">Yes</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-400">{ypd("No")}</div>
-              <div className="text-xs text-gray-500">No / Unknown</div>
-            </div>
-          </div>
+          <h2 className="font-semibold text-slate-700 mb-2">Joined YPD</h2>
+          <GenericPie
+            data={[
+              { name: "Yes", value: ypd("Yes") },
+              { name: "No / Unknown", value: ypd("No") },
+            ]}
+            height={180}
+            colors={["#15803d", "#cbd5e1"]}
+          />
         </div>
         <div className="card p-5">
-          <h2 className="font-semibold text-gray-700 mb-3">Full Church Member</h2>
-          <div className="flex gap-8">
-            <div className="text-center">
-              <div className="text-3xl font-bold text-blue-600">{fullChurch("Yes")}</div>
-              <div className="text-xs text-gray-500">Yes</div>
-            </div>
-            <div className="text-center">
-              <div className="text-3xl font-bold text-gray-400">{fullChurch("No")}</div>
-              <div className="text-xs text-gray-500">No / Unknown</div>
-            </div>
-          </div>
+          <h2 className="font-semibold text-slate-700 mb-2">Full Church Member</h2>
+          <GenericPie
+            data={[
+              { name: "Yes", value: fullChurch("Yes") },
+              { name: "No / Unknown", value: fullChurch("No") },
+            ]}
+            height={180}
+            colors={["#0284c7", "#cbd5e1"]}
+          />
         </div>
       </div>
     </div>

@@ -1,3 +1,5 @@
-- Validation on all user inputs
-- User feedeabck modal to update user on buttons clicked ex: currently the signing in buttons load forever without prviding error or progress
-- in fact the sign in and sign up do not work or go to the next page
+- Can we have A similar dahsoard as in the admin in which summaries and graphs or chats fof our memebrship , this will be on th eoublic site so other users or memebrs can be able to see such summaries of our stats.
+- LEts replace the tab on the nav bar of Churches with District. That tab will show ALL the conference(5) ; The conferences Areas (1+) and the local churhces in each Areas (1+)
+- ![Screenshot 2026-12-17 at 07.24.06.png](../../../../Desktop/Screenshot%202026-12-17%20at%2007.24.06.png)![Screenshot 2026-12-17 at 07.23.51.png](../../../../Desktop/Screenshot%202026-12-17%20at%2007.23.51.png)![Screenshot 2026-12-17 at 07.23.30.png](../../../../Desktop/Screenshot%202026-12-17%20at%2007.23.30.png)
+
+- LEts add another tab called "Records" : Here we show a page for our Histroical Recods Drive in which users can access our googl edrive to upload data and infprmation and more.![Screenshot 2026-12-17 at 07.26.21.png](../../../../Desktop/Screenshot%202026-12-17%20at%2007.26.21.png)

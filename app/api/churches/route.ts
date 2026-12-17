@@ -47,10 +47,22 @@ export const POST = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
   if (session.user.role === "pending") return pendingForbidden();
-  if (session.user.role !== "superadmin") return forbidden("Only superadmins can create churches.");
   const body = await req.json();
   const parsed = churchSchema.safeParse(body);
   if (!parsed.success) return badRequest("Validation failed", parsed.error.flatten().fieldErrors);
-  const church = await db.church.create({ data: { districtId: 19, ...parsed.data } });
+  const data = { districtId: 19, ...parsed.data };
+  if (session.user.role !== "superadmin") {
+    if (session.user.conferenceId == null) {
+      return forbidden("Your account is not assigned to a conference.");
+    }
+    data.conferenceId = session.user.conferenceId;
+    if (data.areaId != null) {
+      const area = await db.area.findUnique({ where: { areaId: data.areaId } });
+      if (!area || area.conferenceId !== session.user.conferenceId) {
+        return badRequest("Selected area does not belong to your conference.");
+      }
+    }
+  }
+  const church = await db.church.create({ data });
   return created(church);
 });

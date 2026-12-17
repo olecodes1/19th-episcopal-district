@@ -11,8 +11,9 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/events", label: "Events" },
-  { href: "/churches", label: "Churches" },
+  { href: "/district", label: "District" },
   { href: "/history", label: "History" },
+  { href: "/records", label: "Records" },
 ];
 
 export default function SiteNav({ signedIn }: { signedIn: boolean }) {

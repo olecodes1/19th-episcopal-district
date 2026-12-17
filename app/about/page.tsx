@@ -5,19 +5,33 @@ import PageHero from "@/components/public/PageHero";
 import Reveal from "@/components/anim/Reveal";
 import SpotlightCard from "@/components/anim/SpotlightCard";
 import CountUp from "@/components/anim/CountUp";
+import GenericBar from "@/components/charts/GenericBar";
 import { Baby, Star, Users, HeartHandshake } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "About" };
 
 async function getStats() {
-  const [totalMembers, totalChurches, totalConfs, totalAreas] = await Promise.all([
+  const [totalMembers, totalChurches, totalConfs, totalAreas, componentBreakdown] = await Promise.all([
     db.member.count({ where: { deletedAt: null } }),
     db.church.count({ where: { status: "active" } }),
     db.conference.count(),
     db.area.count(),
+    db.member.groupBy({
+      by: ["component"],
+      where: { deletedAt: null },
+      _count: { component: true },
+    }),
   ]);
-  return { totalMembers, totalChurches, totalConfs, totalAreas };
+  const comp = (code: string) =>
+    componentBreakdown.find((r) => r.component === code)?._count.component ?? 0;
+  const componentData = [
+    { name: "Mother Sunbeam", value: comp("MB") },
+    { name: "Allen Stars", value: comp("AS") },
+    { name: "Youth", value: comp("Y") },
+    { name: "Young Adults", value: comp("YA") },
+  ];
+  return { totalMembers, totalChurches, totalConfs, totalAreas, componentData };
 }
 
 const components = [
@@ -94,6 +108,18 @@ export default async function AboutPage() {
               );
             })}
           </div>
+        </section>
+
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+          <Reveal>
+            <div className="card p-6 sm:p-8 max-w-2xl mx-auto">
+              <h3 className="font-bold text-slate-900 mb-1 text-center">Membership by Component</h3>
+              <p className="text-sm text-slate-500 text-center mb-4">
+                {stats.totalMembers.toLocaleString()} members across the district
+              </p>
+              <GenericBar data={stats.componentData} height={200} />
+            </div>
+          </Reveal>
         </section>
 
         <section className="bg-white border-y border-slate-200/70">

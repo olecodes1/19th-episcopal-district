@@ -1,15 +1,30 @@
 import { Metadata } from "next";
-export const metadata: Metadata = { title: "Media & History" };
-export const dynamic = "force-dynamic";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth";
+import MediaManager from "@/components/media/MediaManager";
 
-export default function mediaPage() {
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Media & History" };
+
+export default async function MediaPage() {
+  const session = await getSession();
+  if (!session) redirect("/auth/sign-in");
+  if (session.user.role === "pending") return null;
+
+  const items = await db.mediaItem.findMany({
+    where: { deletedAt: null },
+    orderBy: { uploadedAt: "desc" },
+    take: 200,
+  });
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold text-gray-800">Media & History</h1>
-      <div className="card p-8 text-center text-gray-400">
-        <p className="text-lg mb-2">Phase in progress</p>
-        <p className="text-sm">This module will be built in the next phase. API: <code className="bg-gray-100 px-1 rounded">/api/media</code></p>
+      <div>
+        <h1 className="text-2xl font-bold text-slate-800">Media & History</h1>
+        <p className="text-sm text-slate-500">Photos, videos and audio from YPCD events and ministries.</p>
       </div>
+      <MediaManager items={items.map((m) => ({ ...m, uploadedAt: m.uploadedAt.toISOString() }))} />
     </div>
   );
 }

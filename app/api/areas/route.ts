@@ -31,10 +31,16 @@ export const POST = withErrorHandler(async (req: Request) => {
   const session = await getSession();
   if (!session) return unauthorized();
   if (session.user.role === "pending") return pendingForbidden();
-  if (session.user.role !== "superadmin") return forbidden("Only superadmins can create areas.");
   const body = await req.json();
   const parsed = areaSchema.safeParse(body);
   if (!parsed.success) return badRequest("Validation failed", parsed.error.flatten().fieldErrors);
-  const area = await db.area.create({ data: { districtId: 19, ...parsed.data } });
+  const data = { districtId: 19, ...parsed.data };
+  if (session.user.role !== "superadmin") {
+    if (session.user.conferenceId == null) {
+      return forbidden("Your account is not assigned to a conference.");
+    }
+    data.conferenceId = session.user.conferenceId;
+  }
+  const area = await db.area.create({ data });
   return created(area);
 });

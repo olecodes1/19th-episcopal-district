@@ -7,16 +7,53 @@ import Reveal from "@/components/anim/Reveal";
 import CountUp from "@/components/anim/CountUp";
 import SplitReveal from "@/components/anim/SplitReveal";
 import SpotlightCard from "@/components/anim/SpotlightCard";
+import GenericBar from "@/components/charts/GenericBar";
+import GenericPie from "@/components/charts/GenericPie";
 import { ArrowRight, Sparkles, CalendarDays, BookOpen, Church, Users, MapPin, Layers } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 async function getStats() {
-  const [totalMembers, totalConfs, totalEvents, totalAreas] = await Promise.all([
+  const [
+    totalMembers,
+    totalConfs,
+    totalEvents,
+    totalAreas,
+    componentBreakdown,
+    genderBreakdown,
+    conferenceBreakdown,
+    conferences,
+    topEvents,
+  ] = await Promise.all([
     db.member.count({ where: { deletedAt: null } }),
     db.conference.count(),
     db.event.count(),
     db.area.count(),
+    db.member.groupBy({
+      by: ["component"],
+      where: { deletedAt: null },
+      _count: { component: true },
+    }),
+    db.member.groupBy({
+      by: ["gender"],
+      where: { deletedAt: null },
+      _count: { gender: true },
+    }),
+    db.member.groupBy({
+      by: ["conferenceId"],
+      where: { deletedAt: null },
+      _count: { conferenceId: true },
+    }),
+    db.conference.findMany({
+      select: { conferenceId: true, conferenceName: true },
+      orderBy: { conferenceName: "asc" },
+    }),
+    db.event.findMany({
+      where: { attendanceCount: { gt: 0 } },
+      orderBy: { attendanceCount: "desc" },
+      take: 6,
+      select: { eventName: true, attendanceCount: true },
+    }),
   ]);
 
   const allChurches = await db.church.findMany({
@@ -28,7 +65,19 @@ async function getStats() {
   const activeChurches = allChurches.filter((c) => c._count.members >= 1).length;
   const inactiveChurches = allChurches.filter((c) => c._count.members === 0).length;
 
-  return { totalMembers, totalConfs, totalEvents, totalAreas, activeChurches, inactiveChurches };
+  return {
+    totalMembers,
+    totalConfs,
+    totalEvents,
+    totalAreas,
+    activeChurches,
+    inactiveChurches,
+    componentBreakdown,
+    genderBreakdown,
+    conferenceBreakdown,
+    conferences,
+    topEvents,
+  };
 }
 
 const components = [
@@ -40,6 +89,32 @@ const components = [
 
 export default async function LandingPage() {
   const stats = await getStats();
+
+  const comp = (code: string) =>
+    stats.componentBreakdown.find((r) => r.component === code)?._count.component ?? 0;
+  const gender = (g: string) =>
+    stats.genderBreakdown.find((r) => r.gender === g)?._count.gender ?? 0;
+  const componentData = [
+    { name: "Mother Sunbeam", value: comp("MB") },
+    { name: "Allen Stars", value: comp("AS") },
+    { name: "Youth", value: comp("Y") },
+    { name: "Young Adults", value: comp("YA") },
+  ];
+  const genderData = [
+    { name: "Male", value: gender("M") },
+    { name: "Female", value: gender("F") },
+  ];
+  const confName = (id: number) =>
+    stats.conferences.find((c) => c.conferenceId === id)?.conferenceName ?? `#${id}`;
+  const conferenceData = stats.conferenceBreakdown.map((r) => ({
+    name: r.conferenceId == null ? "Unassigned" : confName(r.conferenceId),
+    value: r._count.conferenceId,
+  }));
+  const topEventsData = stats.topEvents.map((e) => ({
+    name: e.eventName.length > 22 ? `${e.eventName.slice(0, 20)}…` : e.eventName,
+    value: e.attendanceCount,
+  }));
+  const hasCharts = stats.totalMembers > 0 || topEventsData.length > 0;
 
   const statCards = [
     { label: "Members", value: stats.totalMembers, icon: Users, color: "border-brand-500" },
@@ -156,6 +231,62 @@ export default async function LandingPage() {
             </p>
           </Reveal>
         )}
+
+        {hasCharts && (
+          <div className="mt-14">
+            <Reveal className="text-center mb-8">
+              <p className="text-xs font-bold tracking-[0.2em] uppercase text-brand-600 mb-3">Membership Dashboard</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">Our Membership in Numbers</h3>
+              <p className="text-slate-500 mt-2 text-sm">
+                Live summaries of our members across components, conferences and the district.
+              </p>
+            </Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {stats.totalMembers > 0 && (
+                <>
+                  <Reveal>
+                    <div className="card p-6">
+                      <h3 className="font-bold text-slate-900 mb-1">Members by Component</h3>
+                      <p className="text-xs text-slate-500 mb-4">Mother Sunbeam, Allen Stars, Youth and Young Adults</p>
+                      <GenericBar data={componentData} height={220} />
+                    </div>
+                  </Reveal>
+                  <Reveal delay={0.08}>
+                    <div className="card p-6">
+                      <h3 className="font-bold text-slate-900 mb-1">Members by Gender</h3>
+                      <p className="text-xs text-slate-500 mb-4">
+                        {gender("M").toLocaleString()} male · {gender("F").toLocaleString()} female
+                      </p>
+                      <GenericPie data={genderData} height={220} colors={["#0284c7", "#db2777"]} />
+                    </div>
+                  </Reveal>
+                  {conferenceData.length > 0 && (
+                    <Reveal delay={0.12}>
+                      <div className="card p-6">
+                        <h3 className="font-bold text-slate-900 mb-1">Members by Conference</h3>
+                        <p className="text-xs text-slate-500 mb-4">Distribution across the conferences of the district</p>
+                        <GenericBar data={conferenceData} height={220} />
+                      </div>
+                    </Reveal>
+                  )}
+                </>
+              )}
+              {topEventsData.length > 0 && (
+                <Reveal delay={0.16}>
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-1">Top Events by Attendance</h3>
+                    <p className="text-xs text-slate-500 mb-4">Events with the highest recorded attendance</p>
+                    <GenericBar
+                      data={topEventsData}
+                      height={220}
+                      colors={["#d97706", "#0284c7", "#15803d", "#7c3aed", "#0891b2", "#db2777"]}
+                    />
+                  </div>
+                </Reveal>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ─── Feature cards ─── */}
@@ -172,8 +303,8 @@ export default async function LandingPage() {
               {
                 title: "Our District",
                 body: "Conferences, areas and local churches working together under one mission.",
-                href: "/about",
-                cta: "Learn More",
+                href: "/district",
+                cta: "Explore District",
                 icon: Church,
               },
               {

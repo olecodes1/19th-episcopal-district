@@ -43,3 +43,6 @@ node_modules/
 dist/
 .env
 certificates/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/

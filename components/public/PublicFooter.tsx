@@ -7,8 +7,9 @@ const cols = [
     links: [
       { href: "/about", label: "About" },
       { href: "/events", label: "Events" },
-      { href: "/churches", label: "Churches" },
+      { href: "/district", label: "District" },
       { href: "/history", label: "History" },
+      { href: "/records", label: "Records" },
     ],
   },
 ];
