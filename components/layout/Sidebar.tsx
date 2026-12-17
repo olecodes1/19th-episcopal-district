@@ -33,6 +33,8 @@ const navItems: NavItem[] = [
   { label: "Events", href: "/admin/events", icon: CalendarDays },
   { label: "Media & History", href: "/admin/media", icon: ImageIcon },
   { label: "Stories", href: "/admin/history/stories", icon: BookOpen },
+  { label: "Legacy Leaders", href: "/admin/history/leaders", icon: BookMarked },
+  { label: "Milestones", href: "/admin/history/milestones", icon: BookMarked },
   { label: "YPD Booklet", href: "/admin/history/booklet", icon: BookMarked },
   { label: "Reports", href: "/admin/reports", icon: BarChart3 },
   { label: "Recycle Bin", href: "/admin/recycle-bin", icon: Trash2 },
