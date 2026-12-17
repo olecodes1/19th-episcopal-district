@@ -7,7 +7,6 @@ export const metadata: Metadata = {
     default: "19th Episcopal District",
   },
   description: "Young People's and Children's Division Administration System",
-  icons: { icon: "/19thDistrict.png" },
 };
 
 export default function RootLayout({

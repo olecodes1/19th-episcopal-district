@@ -12,6 +12,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
 } from "@aws-sdk/client-s3";
+import type { GetObjectCommandInput } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const s3 = new S3Client({
@@ -61,11 +62,17 @@ export async function deleteFile(key: string): Promise<void> {
 
 /**
  * Generate a short-lived signed URL for private file access (e.g. event booklets).
- * @param key     Storage key
- * @param ttl     Expiry in seconds (default 15 minutes)
+ * @param key      Storage key
+ * @param ttl      Expiry in seconds (default 15 minutes)
+ * @param fileName Optional download file name; forces a file download when set.
  */
-export async function getSignedDownloadUrl(key: string, ttl = 900): Promise<string> {
-  const command = new GetObjectCommand({ Bucket: BUCKET, Key: key });
+export async function getSignedDownloadUrl(key: string, ttl = 900, fileName?: string): Promise<string> {
+  const input: GetObjectCommandInput = { Bucket: BUCKET, Key: key };
+  if (fileName) {
+    const safe = fileName.replace(/[^a-zA-Z0-9._-]+/g, "-") || "download";
+    input.ResponseContentDisposition = `attachment; filename="${safe}"`;
+  }
+  const command = new GetObjectCommand(input);
   return getSignedUrl(s3, command, { expiresIn: ttl });
 }
 

@@ -25,6 +25,7 @@ function getMiddleware(): NeonAuthMiddleware {
         "/login",
         "/about",
         "/events",
+        "/booklets",
         "/history",
         "/district",
         "/records",
