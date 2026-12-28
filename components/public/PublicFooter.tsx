@@ -24,12 +24,11 @@ export default function PublicFooter() {
             <Image src="/19thDistrict.png" alt="Logo" width={40} height={40} className="rounded-full" />
             <div>
               <div className="font-bold text-white">19th Episcopal District</div>
-              <div className="text-xs text-brand-400 font-medium tracking-wide uppercase">YPCD</div>
+              <div className="text-xs text-brand-400 font-medium tracking-wide uppercase">YPD</div>
             </div>
           </div>
           <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
-            Nurturing children and young people in the Episcopal/Anglican tradition of Southern Africa —
-            across conferences, areas and local churches.
+
           </p>
         </div>
         {cols.map((col) => (
@@ -49,10 +48,8 @@ export default function PublicFooter() {
       </div>
       <div className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
-          <span>© {new Date().getFullYear()} 19th Episcopal District — YPCD</span>
-          <Link href="/auth/sign-in" className="hover:text-slate-300 transition-colors">
-            Admin Login
-          </Link>
+          <span>© {new Date().getFullYear()} 19th Episcopal District - YPD</span>
+          <span> Developed by Olebogeng Leketi - 19th Episcopal District - YPD </span>
         </div>
       </div>
     </footer>

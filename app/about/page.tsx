@@ -40,28 +40,28 @@ const components = [
     name: "Mother Sunbeam",
     icon: Baby,
     color: "bg-sky-100 text-sky-700",
-    body: "The foundation of the YPCD — children learn about Jesus through songs, stories and joyful service.",
+    body: "The foundation of the YPD.",
   },
   {
     code: "AS",
     name: "Allen Stars",
     icon: Star,
     color: "bg-emerald-100 text-emerald-700",
-    body: "Primary-age children grow in faith, fellowship and Christian service alongside their local church.",
+    body: "Primary-age children grow in faith, fellowship and Christian service.",
   },
   {
     code: "Y",
     name: "Youth",
     icon: Users,
     color: "bg-amber-100 text-amber-700",
-    body: "Teenagers and young people deepen their walk with Christ through discipleship, outreach and conference events.",
+    body: "Teenagers and young people deepen their walk with Christ through discipleship, outreach.",
   },
   {
     code: "YA",
     name: "Young Adults",
     icon: HeartHandshake,
     color: "bg-violet-100 text-violet-700",
-    body: "Young adults lead, mentor and serve — carrying the mission of the YPCD into the next generation.",
+    body: "Young adults lead and mentor - carrying the mission of the YPCD into the next generation.",
   },
 ];
 
@@ -75,7 +75,8 @@ export default async function AboutPage() {
         <PageHero
           eyebrow="Who We Are"
           title="The Young People's & Children's Division"
-          subtitle="The YPCD of the 19th Episcopal District exists to share the love of Christ with every child and young person in our churches — from the smallest Mother Sunbeam to the young adults who will lead tomorrow."
+          subtitle="The purpose of this Organisation is to coordinate and unify the work of the District to
+          ahere and follow direction of the Episcopal Director."
         />
 
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
@@ -83,9 +84,9 @@ export default async function AboutPage() {
             <p className="text-xs font-bold tracking-[0.2em] uppercase text-brand-600 mb-3">Our Structure</p>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Four Components, One Mission</h2>
             <p className="text-slate-500 mt-4 max-w-2xl mx-auto">
-              Organised into {stats.totalConfs} conferences, {stats.totalAreas} areas and{" "}
-              {stats.totalChurches} active local churches, serving{" "}
-              <span className="font-semibold text-brand-700">{stats.totalMembers.toLocaleString()} members</span>.
+              Organised into {stats.totalConfs} Conferences, {stats.totalAreas} Areas and{" "}
+              {stats.totalChurches} Active local churches, serving{" "}
+              <span className="font-semibold text-brand-700">{stats.totalMembers.toLocaleString()} Members</span>.
             </p>
           </Reveal>
 
