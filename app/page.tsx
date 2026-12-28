@@ -145,8 +145,8 @@ export default async function LandingPage() {
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.05]">
             <SplitReveal
-              text="Grow, Glow and Go for Christ."
-              accent={["Grow", "Glow", "Go", "Christx"]}
+              text="Grow Glow and Go for Christ."
+              accent={["Grow", "Glow", "Go", "Christ"]}
             />
           </h1>
 

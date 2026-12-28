@@ -58,52 +58,7 @@ export default function SiteNav({ signedIn }: { signedIn: boolean }) {
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-1">
-          {links.map((l) => {
-            const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={cn(
-                  "relative px-3.5 py-2 text-sm font-medium rounded-lg transition-colors",
-                  active ? "text-brand-700" : "text-slate-600 hover:text-slate-900"
-                )}
-              >
-                {l.label}
-                <span
-                  className={cn(
-                    "absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full" +
-                      " bg-brand-600 transition-transform duration-300 origin-left",
-                    active ? "scale-x-100" : "scale-x-0"
-                  )}
-                />
-              </Link>
-            );
-          })}
-        </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href={signedIn ? "/admin" : "/auth/sign-in"}
-            className={cn(
-              "hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-xl transition-all",
-              signedIn
-                ? "bg-brand-700 text-white shadow-sm shadow-brand-700/25 hover:bg-brand-800"
-                : "border border-slate-300 bg-white/80 text-slate-700 hover:border-brand-500 hover:text-brand-700"
-            )}
-          >
-            {signedIn ? "Dashboard" : "Admin Login"}
-            <ArrowRight size={14} />
-          </Link>
-          <button
-            className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
-            onClick={() => setOpen((v) => !v)}
-            aria-label="Toggle menu"
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
       </nav>
 
       {/* Mobile menu */}
