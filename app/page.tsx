@@ -137,15 +137,16 @@ export default async function LandingPage() {
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-24 text-center">
           <Reveal>
-            <div className="inline-flex items-center gap-2 rounded-full glass px-4 py-1.5 text-xs font-semibold text-brand-800 ring-1 ring-brand-200 mb-8">
-              <Sparkles size={13} className="text-gold-500" />
+            <div className="inline-flex
+            items-center gap-2 rounded-full glass px-4 py-1.5
+            text-xs font-semibold text-brand-800 ring-1 ring-brand-200 mb-8">
               Young People&apos;s &amp; Children&apos;s Division
             </div>
           </Reveal>
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.05]">
             <SplitReveal
-              text="Grow Glow and Go for Christ."
+              text="Grow, Glow and Go for Christ."
               accent={["Grow", "Glow", "Go", "Christ"]}
             />
           </h1>
