@@ -11,7 +11,8 @@ interface PageHeroProps {
 /** Consistent hero band for public pages. */
 export default function PageHero({ eyebrow, title, subtitle, children }: PageHeroProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-brand-800 via-brand-700 to-teal-700 text-white">
+    <section className="relative overflow-hidden bg-gradient-to-br
+     from-brand-800 via-brand-700 to-teal-700 text-white">
       <div className="blob bg-white/10 w-80 h-80 -top-24 -right-24" />
       <div className="blob bg-gold-400/20 w-72 h-72 -bottom-28 -left-20" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">

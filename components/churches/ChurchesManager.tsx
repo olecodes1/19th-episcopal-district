@@ -209,7 +209,7 @@ export default function ChurchesManager({ churches, conferences, areas, canChoos
               <input className="field-input" value={form.localChurchPresidentName} onChange={(e) => setForm({ ...form, localChurchPresidentName: e.target.value })} />
             </div>
             <div>
-              <label className="field-label">YPCD Director</label>
+              <label className="field-label">YPD Director</label>
               <input className="field-input" value={form.localChurchDirectorName} onChange={(e) => setForm({ ...form, localChurchDirectorName: e.target.value })} />
             </div>
           </div>

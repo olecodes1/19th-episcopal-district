@@ -146,11 +146,13 @@ export default function DistrictExplorer({ conferences }: Props) {
                 <button
                   type="button"
                   onClick={() => toggle(c.id)}
-                  className="w-full text-left p-5 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-brand-50/40 transition-colors"
+                  className="w-full text-left p-5 flex flex-col
+                  sm:flex-row sm:items-center gap-3 hover:bg-brand-50/40 transition-colors"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <div className="shrink-0 w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                    <div className="shrink-0 w-11 h-11
+                    rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
                       <Layers size={20} />
                     </div>
                     <div className="min-w-0">
@@ -191,9 +193,11 @@ export default function DistrictExplorer({ conferences }: Props) {
                       </p>
                     ) : (
                       c.areas.map((a) => (
-                        <div key={`${c.id}-${a.id}`} className="bg-white rounded-xl border border-slate-200/70 p-4">
+                        <div key={`${c.id}-${a.id}`}
+                             className="bg-white rounded-xl border border-slate-200/70 p-4">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-3">
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                            <span className="inline-flex items-center
+                            gap-1.5 font-semibold text-slate-800">
                               <MapPin size={15} className="text-brand-600" />
                               {a.name}
                             </span>
@@ -214,7 +218,9 @@ export default function DistrictExplorer({ conferences }: Props) {
                               {a.churches.map((ch) => (
                                 <div
                                   key={ch.id}
-                                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2.5"
+                                  className="flex items-center
+                                  justify-between gap-3 rounded-lg
+                                  border border-slate-100 bg-slate-50/70 px-3 py-2.5"
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
                                     <ChurchIcon size={15} className="shrink-0 text-slate-400" />

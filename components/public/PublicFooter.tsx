@@ -49,7 +49,7 @@ export default function PublicFooter() {
       <div className="border-t border-slate-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-xs text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
           <span>© {new Date().getFullYear()} 19th Episcopal District - YPD</span>
-          <span> Developed by Olebogeng Leketi - 19th Episcopal District - YPD </span>
+          <span> Developed by Olebogeng Leketi - 19th Episcopal District </span>
         </div>
       </div>
     </footer>

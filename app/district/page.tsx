@@ -96,7 +96,8 @@ export default async function DistrictPage() {
         <PageHero
           eyebrow="Our District"
           title="Conferences, Areas & Churches"
-          subtitle="The 19th Episcopal District YPCD is organised into conferences, each with its own areas and local churches. Explore the full family below."
+          subtitle="The 19th Episcopal District YPD is organised into Conferences, each with its own
+          Areas and Local Churches. Explore the full family below."
         />
 
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">

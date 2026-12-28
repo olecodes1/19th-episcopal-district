@@ -59,7 +59,7 @@ export default async function ChurchesPage({ searchParams }: { searchParams: Pro
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Churches</h1>
-          <p className="text-sm text-slate-500">Local churches with YPCD presence.</p>
+          <p className="text-sm text-slate-500">Local churches with YPD presence.</p>
         </div>
         <div className="flex gap-2">
           {[
@@ -71,7 +71,9 @@ export default async function ChurchesPage({ searchParams }: { searchParams: Pro
               key={o.label}
               href={o.v ? `/admin/churches?activity=${o.v}` : "/admin/churches"}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                activity === o.v ? "bg-brand-700 text-white" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+                activity === o.v ? "bg-brand-700 " +
+                    "text-white" : "bg-white border " +
+                    "border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
               {o.label}

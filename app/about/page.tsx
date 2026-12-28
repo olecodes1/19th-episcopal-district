@@ -61,7 +61,7 @@ const components = [
     name: "Young Adults",
     icon: HeartHandshake,
     color: "bg-violet-100 text-violet-700",
-    body: "Young adults lead and mentor - carrying the mission of the YPCD into the next generation.",
+    body: "Young adults lead and mentor - carrying the mission of the YPD into the next generation.",
   },
 ];
 

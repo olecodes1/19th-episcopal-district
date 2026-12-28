@@ -26,7 +26,8 @@ export default async function HistoryPage() {
         <PageHero
           eyebrow="Legacy"
           title="Our History"
-          subtitle="Stories and milestones of the 19th Episcopal District YPCD — decades of faith, service and fellowship."
+          subtitle="Stories and milestones of the 19th Episcopal District
+          YPD - decades of faith, service and fellowship."
         />
 
         {/* Stories */}
@@ -44,16 +45,20 @@ export default async function HistoryPage() {
                   <SpotlightCard className="h-full">
                     <Link
                       href={`/history/${s.slug}`}
-                      className="card group flex flex-col h-full p-6 hover:border-brand-300 transition-colors"
+                      className="card group flex flex-col h-full p-6
+                      hover:border-brand-300 transition-colors"
                     >
-                      <div className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
+                      <div className="w-11 h-11 rounded-xl
+                      bg-brand-50 text-brand-700 flex items-center justify-center mb-4">
                         <BookOpen size={20} />
                       </div>
-                      <h3 className="font-bold text-slate-900 leading-snug mb-1 group-hover:text-brand-700 transition-colors">
+                      <h3 className="font-bold
+                       text-slate-900 leading-snug mb-1 group-hover:text-brand-700 transition-colors">
                         {s.title}
                       </h3>
                       {s.storyYear && <p className="text-sm text-slate-400 mb-3">{s.storyYear}</p>}
-                      <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
+                      <span className="mt-auto inline-flex items-center
+                      gap-1.5 text-sm font-semibold text-brand-700">
                         Read story
                         <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
                       </span>
@@ -79,13 +84,16 @@ export default async function HistoryPage() {
                 {milestones.map((m, i) => (
                   <Reveal key={m.milestoneId} delay={Math.min(i * 0.06, 0.4)}>
                     <li className="ml-8 relative">
-                      <span className="absolute -left-[41px] top-1 flex items-center justify-center w-9 h-9 rounded-full bg-white border-2 border-brand-500 shadow-sm">
+                      <span className="absolute -left-[41px] top-1 flex items-center
+                      justify-center w-9 h-9 rounded-full bg-white border-2 border-brand-500 shadow-sm">
                         <Flag size={14} className="text-brand-700" />
                       </span>
-                      <div className="text-sm font-bold text-brand-700 tracking-wide">{m.milestoneYear}</div>
+                      <div className="text-sm font-bold
+                      text-brand-700 tracking-wide">{m.milestoneYear}</div>
                       <h3 className="text-lg font-bold text-slate-900 mt-0.5">{m.title}</h3>
                       {m.descriptions && (
-                        <p className="text-sm text-slate-500 mt-2 leading-relaxed whitespace-pre-wrap">{m.descriptions}</p>
+                        <p className="text-sm
+                        text-slate-500 mt-2 leading-relaxed whitespace-pre-wrap">{m.descriptions}</p>
                       )}
                     </li>
                   </Reveal>

@@ -98,15 +98,15 @@ export default function AuthPage() {
         <div className="relative">
           <h1 className="text-3xl font-extrabold tracking-tight">19th Episcopal District</h1>
           <p className="text-brand-200 text-sm font-medium tracking-[0.2em] uppercase mt-1">
-            YPCD Admin Portal
+            YPD Admin Portal
           </p>
         </div>
         <div className="relative">
           <p className="text-2xl font-bold leading-snug mb-3">
-            Faith. Fellowship. Future.
+            Grow, Glow and Go for Christ.
           </p>
           <p className="text-brand-100 text-sm leading-relaxed max-w-sm">
-            Officer access to the district portal — membership, events, reports
+            Officer access to the district portal - membership, events, reports
             and history for the Young People&apos;s &amp; Children&apos;s Division.
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function AuthPage() {
         <div className="text-center mb-8 lg:hidden">
           <h1 className="text-2xl font-extrabold text-slate-900">19th Episcopal District</h1>
           <p className="text-sm text-slate-500 mt-1 font-medium tracking-wide uppercase text-brand-700">
-            YPCD Admin Portal
+            YPD Admin Portal
           </p>
         </div>
 
@@ -130,7 +130,8 @@ export default function AuthPage() {
             <div
               role="status"
               aria-live="polite"
-              className="bg-brand-50 border border-brand-200 text-brand-800 text-sm rounded-xl px-4 py-3"
+              className="bg-brand-50 border
+              border-brand-200 text-brand-800 text-sm rounded-xl px-4 py-3"
             >
               {notice}
             </div>

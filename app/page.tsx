@@ -145,15 +145,14 @@ export default async function LandingPage() {
 
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-900 leading-[1.05]">
             <SplitReveal
-              text="Faith. Fellowship. Future."
-              accent={["Faith.", "Fellowship.", "Future."]}
+              text="Grow, Glow and Go for Christ."
+              accent={["Grow,", "Glow", "Go"]}
             />
           </h1>
 
           <Reveal delay={0.5}>
             <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              The 19th Episcopal District YPCD — nurturing children and young people
-              across conferences, areas and local churches.
+              The 19th Episcopal District YPD
             </p>
           </Reveal>
 
@@ -176,7 +175,7 @@ export default async function LandingPage() {
                 width={140}
                 height={140}
                 className="relative rounded-full border-4 border-white shadow-2xl shadow-brand-900/20 animate-float-slow"
-                priority
+
               />
             </div>
           </Reveal>
@@ -295,7 +294,7 @@ export default async function LandingPage() {
           <Reveal className="text-center mb-14">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Get Involved</h2>
             <p className="text-slate-500 mt-3 max-w-xl mx-auto">
-              Everything the YPCD does — from Sunday school to district gatherings — happens here.
+              Everything the YPD does happens here.
             </p>
           </Reveal>
           <div className="grid md:grid-cols-3 gap-6">

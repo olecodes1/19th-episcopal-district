@@ -22,7 +22,7 @@ export default async function MediaPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-slate-800">Media & History</h1>
-        <p className="text-sm text-slate-500">Photos, videos and audio from YPCD events and ministries.</p>
+        <p className="text-sm text-slate-500">Photos, videos and audio from YPD events and ministries.</p>
       </div>
       <MediaManager items={items.map((m) => ({ ...m, uploadedAt: m.uploadedAt.toISOString() }))} />
     </div>

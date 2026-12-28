@@ -46,14 +46,14 @@ export default function SiteNav({ signedIn }: { signedIn: boolean }) {
               alt="19th Episcopal District"
               width={38}
               height={38}
-              className="rounded-full ring-2 ring-brand-600/20 group-hover:ring-brand-600/50 transition-shadow"
+              className="rounded-full ring-2 ring-brand-600/20
+               group-hover:ring-brand-600/50 transition-shadow"
             />
           </span>
           <span className="leading-tight">
             <span className="block font-bold text-slate-900 text-[15px]">19th Episcopal District</span>
             <span className="block text-[11px] font-medium tracking-wide text-brand-700 uppercase">
-              YPCD
-            </span>
+              YPD </span>
           </span>
         </Link>
 
@@ -73,7 +73,8 @@ export default function SiteNav({ signedIn }: { signedIn: boolean }) {
                 {l.label}
                 <span
                   className={cn(
-                    "absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-600 transition-transform duration-300 origin-left",
+                    "absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full" +
+                      " bg-brand-600 transition-transform duration-300 origin-left",
                     active ? "scale-x-100" : "scale-x-0"
                   )}
                 />
